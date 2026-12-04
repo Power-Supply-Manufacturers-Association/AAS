@@ -1,0 +1,402 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://psma.com/aas/logicGate.json",
+    "title": "logicGate",
+    "description": "Discrete logic IC component data: gates, inverters, buffers (including Schmitt-trigger buffers), AND-OR-invert, latches, flip-flops and level shifters (74-series and the like). One family for all discrete logic; the Boolean function is electrical.function. It has switching thresholds, a Boolean function and logic output levels, which is why it is not the analog `buffer` (a unity-gain amplifier) nor a `comparator`; it has no isolation barrier, which is why it is not a `digitalIsolator`. The presence of the 'logicGate' field at the top level of an AAS document discriminates the family. All quantities SI base. Pin roles use the PEAS pinFunction vocabulary (input / output / vcc / ground / noConnect).",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "manufacturerInfo": {
+            "title": "logicGateManufacturerInfo",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "name": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/name"
+                },
+                "reference": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/reference"
+                },
+                "status": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/status"
+                },
+                "description": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/description"
+                },
+                "orderCode": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/orderCode"
+                },
+                "datasheetUrl": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/datasheetUrl"
+                },
+                "family": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/family"
+                },
+                "series": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/series"
+                },
+                "spiceModel": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/spiceModel"
+                },
+                "datasheetInfo": {
+                    "$ref": "#/$defs/datasheetInfo"
+                }
+            },
+            "required": [
+                "name",
+                "datasheetInfo"
+            ]
+        },
+        "distributorsInfo": {
+            "description": "Where to buy this component.",
+            "type": "array",
+            "items": {
+                "$ref": "https://psma.com/peas/utils.json#/$defs/distributorInfo"
+            }
+        },
+        "substitutesInfo": {
+            "description": "Replacement parts for this one: manufacturer-named successors and second sources (PEAS substituteInfo; same rules as every other family).",
+            "type": "array",
+            "items": {
+                "$ref": "https://psma.com/peas/utils.json#/$defs/substituteInfo"
+            }
+        }
+    },
+    "anyOf": [
+        {
+            "description": "A sourced part: carries its manufacturer + datasheet.",
+            "required": [
+                "manufacturerInfo"
+            ]
+        },
+        {
+            "description": "A pre-sourcing seed: an empty logicGate object (family-wide seed convention).",
+            "maxProperties": 0
+        }
+    ],
+    "$defs": {
+        "datasheetInfo": {
+            "title": "logicGateDatasheetInfo",
+            "description": "All information extracted from the logic IC datasheet.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "part": {
+                    "$ref": "./utils.json#/$defs/part"
+                },
+                "electrical": {
+                    "$ref": "#/$defs/electrical"
+                },
+                "thermal": {
+                    "$ref": "./utils.json#/$defs/thermal"
+                },
+                "mechanical": {
+                    "$ref": "./utils.json#/$defs/mechanical"
+                },
+                "pinout": {
+                    "description": "Per-pin function map (see utils pinout).",
+                    "$ref": "./utils.json#/$defs/pinout"
+                },
+                "provenance": {
+                    "description": "Data-provenance trail (see provenance).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/provenance"
+                }
+            },
+            "required": [
+                "part",
+                "electrical"
+            ]
+        },
+        "inputThresholdRow": {
+            "title": "logicInputThresholdRow",
+            "description": "Input switching levels at one supply voltage, one row per printed V_CC column. A Schmitt-trigger input carries positiveThreshold / negativeThreshold / hysteresis; a standard input carries inputHigh / inputLow. Which set is allowed is pinned by electrical.inputStage.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "supplyVoltage": {
+                    "description": "Supply voltage V_CC of the row, in V.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "positiveThreshold": {
+                    "description": "Positive-going input threshold V_T+, in V (Schmitt-trigger inputs only).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "negativeThreshold": {
+                    "description": "Negative-going input threshold V_T-, in V (Schmitt-trigger inputs only).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "hysteresis": {
+                    "description": "Hysteresis dV_T = V_T+ - V_T-, in V (Schmitt-trigger inputs only).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "inputHigh": {
+                    "description": "High-level input voltage V_IH (the minimum guaranteed to read high), in V (standard inputs only).",
+                    "type": "number"
+                },
+                "inputLow": {
+                    "description": "Low-level input voltage V_IL (the maximum guaranteed to read low), in V (standard inputs only).",
+                    "type": "number"
+                }
+            },
+            "required": [
+                "supplyVoltage"
+            ]
+        },
+        "outputLevelRow": {
+            "title": "logicOutputLevelRow",
+            "description": "Output voltage at one supply voltage and load current, as printed (V_OH min / V_OL max rows).",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "supplyVoltage": {
+                    "description": "Supply voltage V_CC of the row, in V.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "outputCurrent": {
+                    "description": "Output current of the row, in A, signed as printed: I_OH negative (sourced), I_OL positive (sunk).",
+                    "type": "number"
+                },
+                "highLevel": {
+                    "description": "High-level output voltage V_OH (minimum), in V.",
+                    "type": "number"
+                },
+                "lowLevel": {
+                    "description": "Low-level output voltage V_OL (maximum), in V.",
+                    "type": "number"
+                }
+            },
+            "required": [
+                "supplyVoltage",
+                "outputCurrent"
+            ]
+        },
+        "outputCurrentLimitRow": {
+            "title": "logicOutputCurrentLimitRow",
+            "description": "Recommended-operating output current limits at one supply voltage (I_OH / I_OL), as magnitudes; the field name gives the direction.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "supplyVoltage": {
+                    "description": "Supply voltage V_CC of the row, in V.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "sourceCurrent": {
+                    "description": "Maximum high-level output current |I_OH| the output may source, in A.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "sinkCurrent": {
+                    "description": "Maximum low-level output current I_OL the output may sink, in A.",
+                    "type": "number",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "supplyVoltage"
+            ]
+        },
+        "propagationDelayRow": {
+            "title": "logicPropagationDelayRow",
+            "description": "Propagation delay t_pd at one supply voltage and load, as printed.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "supplyVoltage": {
+                    "description": "Supply voltage V_CC of the row (the column's nominal value), in V.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "loadCapacitance": {
+                    "description": "Load capacitance C_L of the row, in F.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "delay": {
+                    "description": "Propagation delay t_pd, in s (minimum / nominal / maximum columns as printed).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "temperatureRange": {
+                    "description": "Ambient temperature range the row is guaranteed over, in degC (minimum / maximum).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                }
+            },
+            "required": [
+                "supplyVoltage",
+                "delay"
+            ]
+        },
+        "electrical": {
+            "title": "logicGateElectrical",
+            "description": "Logic-IC electricals. Thresholds, output levels, current limits and delays are tables of datasheet rows, one per printed supply voltage (and load), never one number.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "function": {
+                    "description": "Logic function of each gate. 'buffer' = Y = A (non-inverting, including Schmitt-trigger buffers); 'andOrInvert' = AND-OR-invert; 'levelShifter' = a translating buffer between two supply domains.",
+                    "type": "string",
+                    "enum": [
+                        "buffer",
+                        "inverter",
+                        "and",
+                        "nand",
+                        "or",
+                        "nor",
+                        "xor",
+                        "xnor",
+                        "andOrInvert",
+                        "latch",
+                        "flipFlop",
+                        "levelShifter"
+                    ]
+                },
+                "inputStage": {
+                    "description": "Input stage: 'standard' (V_IH / V_IL levels) or 'schmittTrigger' (V_T+ / V_T- thresholds with hysteresis). Pins which inputThresholds fields are allowed.",
+                    "type": "string",
+                    "enum": [
+                        "standard",
+                        "schmittTrigger"
+                    ]
+                },
+                "outputStage": {
+                    "description": "Output stage: 'pushPull' (totem-pole CMOS), 'openDrain' (needs a pull-up), 'threeState' (push-pull with an output-enable high-impedance state).",
+                    "type": "string",
+                    "enum": [
+                        "pushPull",
+                        "openDrain",
+                        "threeState"
+                    ]
+                },
+                "gateCount": {
+                    "description": "Number of gates (functions) in the package.",
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "inputsPerGate": {
+                    "description": "Number of logic inputs per gate.",
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "supplyVoltage": {
+                    "description": "Recommended operating supply voltage V_CC, in V (minimum / maximum).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "dataRetentionVoltage": {
+                    "description": "Minimum supply voltage for data retention only, in V.",
+                    "type": "number"
+                },
+                "maximumInputVoltage": {
+                    "description": "Maximum recommended input voltage V_I, in V. A value above the maximum supply voltage means the inputs are over-voltage tolerant.",
+                    "type": "number"
+                },
+                "partialPowerDown": {
+                    "description": "True when the part supports partial power-down (I_off: inputs and outputs do not back-drive an unpowered V_CC).",
+                    "type": "boolean"
+                },
+                "powerDownLeakage": {
+                    "description": "Power-off leakage current I_off, in A (maximum magnitude).",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "inputThresholds": {
+                    "description": "Input switching levels, one row per printed supply voltage.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/inputThresholdRow"
+                    }
+                },
+                "outputLevels": {
+                    "description": "Output voltage rows (V_OH / V_OL at a stated I_O and V_CC), where printed.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/outputLevelRow"
+                    }
+                },
+                "outputCurrentLimits": {
+                    "description": "Recommended operating output current limits per supply voltage.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/outputCurrentLimitRow"
+                    }
+                },
+                "propagationDelays": {
+                    "description": "Propagation delay rows per supply voltage and load.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/propagationDelayRow"
+                    }
+                },
+                "inputCapacitance": {
+                    "description": "Input capacitance C_I, in F.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "supplyCurrent": {
+                    "description": "Static supply current I_CC (maximum), in A.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "logicSeries": {
+                    "description": "Logic series as printed by the manufacturer (e.g. 'LVC', 'HC', 'AHC', 'AUP'). Free text on purpose: the list of series is open-ended.",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "logicFamily": {
+                    "$ref": "./utils.json#/$defs/logicFamily"
+                }
+            },
+            "required": [
+                "function",
+                "inputStage",
+                "outputStage",
+                "supplyVoltage"
+            ],
+            "allOf": [
+                {
+                    "description": "Schmitt-trigger inputs state V_T+ / V_T- / hysteresis and never V_IH / V_IL; standard inputs the opposite.",
+                    "if": {
+                        "properties": {
+                            "inputStage": {
+                                "const": "schmittTrigger"
+                            }
+                        },
+                        "required": [
+                            "inputStage"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "inputThresholds": {
+                                "items": {
+                                    "properties": {
+                                        "inputHigh": false,
+                                        "inputLow": false
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "else": {
+                        "properties": {
+                            "inputThresholds": {
+                                "items": {
+                                    "properties": {
+                                        "positiveThreshold": false,
+                                        "negativeThreshold": false,
+                                        "hysteresis": false
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

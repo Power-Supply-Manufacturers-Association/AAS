@@ -1,0 +1,351 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "Single Schmitt-trigger buffer, 1.65-5.5 V supply",
+            "deviceType": "logicGate",
+            "minimumChannels": 1,
+            "supplyVoltage": {
+                "minimum": 1.65,
+                "maximum": 5.5
+            }
+        }
+    },
+    "logicGate": {
+        "manufacturerInfo": {
+            "name": "Texas Instruments",
+            "reference": "SN74LVC1G17",
+            "status": "production",
+            "description": "Single Schmitt-trigger buffer, 1.65 V to 5.5 V, 5.5 V tolerant inputs, Ioff partial power down",
+            "datasheetUrl": "https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "SN74LVC1G17DCKR",
+                    "series": "SN74LVC1G17",
+                    "case": "SC-70-5",
+                    "package": "DCK (SC70, 5)"
+                },
+                "electrical": {
+                    "function": "buffer",
+                    "inputStage": "schmittTrigger",
+                    "outputStage": "pushPull",
+                    "gateCount": 1,
+                    "inputsPerGate": 1,
+                    "supplyVoltage": {
+                        "minimum": 1.65,
+                        "maximum": 5.5
+                    },
+                    "dataRetentionVoltage": 1.5,
+                    "maximumInputVoltage": 5.5,
+                    "partialPowerDown": true,
+                    "powerDownLeakage": 1e-05,
+                    "inputThresholds": [
+                        {
+                            "supplyVoltage": 1.65,
+                            "positiveThreshold": {
+                                "minimum": 0.76,
+                                "maximum": 1.13
+                            },
+                            "negativeThreshold": {
+                                "minimum": 0.35,
+                                "maximum": 0.59
+                            },
+                            "hysteresis": {
+                                "minimum": 0.36,
+                                "maximum": 0.64
+                            }
+                        },
+                        {
+                            "supplyVoltage": 2.3,
+                            "positiveThreshold": {
+                                "minimum": 1.08,
+                                "maximum": 1.56
+                            },
+                            "negativeThreshold": {
+                                "minimum": 0.56,
+                                "maximum": 0.88
+                            },
+                            "hysteresis": {
+                                "minimum": 0.45,
+                                "maximum": 0.78
+                            }
+                        },
+                        {
+                            "supplyVoltage": 3.0,
+                            "positiveThreshold": {
+                                "minimum": 1.48,
+                                "maximum": 1.92
+                            },
+                            "negativeThreshold": {
+                                "minimum": 0.89,
+                                "maximum": 1.2
+                            },
+                            "hysteresis": {
+                                "minimum": 0.51,
+                                "maximum": 0.83
+                            }
+                        },
+                        {
+                            "supplyVoltage": 4.5,
+                            "positiveThreshold": {
+                                "minimum": 2.19,
+                                "maximum": 2.74
+                            },
+                            "negativeThreshold": {
+                                "minimum": 1.51,
+                                "maximum": 1.97
+                            },
+                            "hysteresis": {
+                                "minimum": 0.58,
+                                "maximum": 0.93
+                            }
+                        },
+                        {
+                            "supplyVoltage": 5.5,
+                            "positiveThreshold": {
+                                "minimum": 2.65,
+                                "maximum": 3.33
+                            },
+                            "negativeThreshold": {
+                                "minimum": 1.88,
+                                "maximum": 2.4
+                            },
+                            "hysteresis": {
+                                "minimum": 0.69,
+                                "maximum": 1.04
+                            }
+                        }
+                    ],
+                    "outputLevels": [
+                        {
+                            "supplyVoltage": 1.65,
+                            "outputCurrent": -0.004,
+                            "highLevel": 1.2
+                        },
+                        {
+                            "supplyVoltage": 2.3,
+                            "outputCurrent": -0.008,
+                            "highLevel": 1.9
+                        },
+                        {
+                            "supplyVoltage": 3.0,
+                            "outputCurrent": -0.016,
+                            "highLevel": 2.4
+                        },
+                        {
+                            "supplyVoltage": 3.0,
+                            "outputCurrent": -0.024,
+                            "highLevel": 2.3
+                        },
+                        {
+                            "supplyVoltage": 4.5,
+                            "outputCurrent": -0.032,
+                            "highLevel": 3.8
+                        },
+                        {
+                            "supplyVoltage": 1.65,
+                            "outputCurrent": 0.004,
+                            "lowLevel": 0.45
+                        },
+                        {
+                            "supplyVoltage": 2.3,
+                            "outputCurrent": 0.008,
+                            "lowLevel": 0.3
+                        },
+                        {
+                            "supplyVoltage": 3.0,
+                            "outputCurrent": 0.016,
+                            "lowLevel": 0.4
+                        },
+                        {
+                            "supplyVoltage": 3.0,
+                            "outputCurrent": 0.024,
+                            "lowLevel": 0.55
+                        },
+                        {
+                            "supplyVoltage": 4.5,
+                            "outputCurrent": 0.032,
+                            "lowLevel": 0.55
+                        }
+                    ],
+                    "outputCurrentLimits": [
+                        {
+                            "supplyVoltage": 1.65,
+                            "sourceCurrent": 0.004,
+                            "sinkCurrent": 0.004
+                        },
+                        {
+                            "supplyVoltage": 2.3,
+                            "sourceCurrent": 0.008,
+                            "sinkCurrent": 0.008
+                        },
+                        {
+                            "supplyVoltage": 3.0,
+                            "sourceCurrent": 0.024,
+                            "sinkCurrent": 0.024
+                        },
+                        {
+                            "supplyVoltage": 4.5,
+                            "sourceCurrent": 0.032,
+                            "sinkCurrent": 0.032
+                        }
+                    ],
+                    "propagationDelays": [
+                        {
+                            "supplyVoltage": 1.8,
+                            "loadCapacitance": 1.5e-11,
+                            "delay": {
+                                "minimum": 2.8e-09,
+                                "maximum": 9.9e-09
+                            },
+                            "temperatureRange": {
+                                "minimum": -40,
+                                "maximum": 85
+                            }
+                        },
+                        {
+                            "supplyVoltage": 2.5,
+                            "loadCapacitance": 1.5e-11,
+                            "delay": {
+                                "minimum": 1.6e-09,
+                                "maximum": 5.5e-09
+                            },
+                            "temperatureRange": {
+                                "minimum": -40,
+                                "maximum": 85
+                            }
+                        },
+                        {
+                            "supplyVoltage": 3.3,
+                            "loadCapacitance": 1.5e-11,
+                            "delay": {
+                                "minimum": 1.5e-09,
+                                "maximum": 4.6e-09
+                            },
+                            "temperatureRange": {
+                                "minimum": -40,
+                                "maximum": 85
+                            }
+                        },
+                        {
+                            "supplyVoltage": 5.0,
+                            "loadCapacitance": 1.5e-11,
+                            "delay": {
+                                "minimum": 9e-10,
+                                "maximum": 4.4e-09
+                            },
+                            "temperatureRange": {
+                                "minimum": -40,
+                                "maximum": 85
+                            }
+                        },
+                        {
+                            "supplyVoltage": 1.8,
+                            "loadCapacitance": 5e-11,
+                            "delay": {
+                                "minimum": 3.8e-09,
+                                "maximum": 1.3e-08
+                            },
+                            "temperatureRange": {
+                                "minimum": -40,
+                                "maximum": 125
+                            }
+                        },
+                        {
+                            "supplyVoltage": 2.5,
+                            "loadCapacitance": 5e-11,
+                            "delay": {
+                                "minimum": 2e-09,
+                                "maximum": 8e-09
+                            },
+                            "temperatureRange": {
+                                "minimum": -40,
+                                "maximum": 125
+                            }
+                        },
+                        {
+                            "supplyVoltage": 3.3,
+                            "loadCapacitance": 5e-11,
+                            "delay": {
+                                "minimum": 1.8e-09,
+                                "maximum": 6.5e-09
+                            },
+                            "temperatureRange": {
+                                "minimum": -40,
+                                "maximum": 125
+                            }
+                        },
+                        {
+                            "supplyVoltage": 5.0,
+                            "loadCapacitance": 5e-11,
+                            "delay": {
+                                "minimum": 1.2e-09,
+                                "maximum": 6e-09
+                            },
+                            "temperatureRange": {
+                                "minimum": -40,
+                                "maximum": 125
+                            }
+                        }
+                    ],
+                    "inputCapacitance": 4.5e-12,
+                    "supplyCurrent": 1e-05,
+                    "logicSeries": "LVC",
+                    "logicFamily": "CMOS"
+                },
+                "thermal": {
+                    "operatingTemperature": {
+                        "minimum": -40,
+                        "maximum": 125
+                    },
+                    "thermalResistanceJunctionAmbient": 371.0
+                },
+                "pinout": [
+                    {
+                        "pin": "1",
+                        "name": "N.C.",
+                        "function": "noConnect"
+                    },
+                    {
+                        "pin": "2",
+                        "name": "A",
+                        "function": "input"
+                    },
+                    {
+                        "pin": "3",
+                        "name": "GND",
+                        "function": "ground"
+                    },
+                    {
+                        "pin": "4",
+                        "name": "Y",
+                        "function": "output",
+                        "outputStage": "pushPull"
+                    },
+                    {
+                        "pin": "5",
+                        "name": "VCC",
+                        "function": "vcc"
+                    }
+                ],
+                "provenance": [
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Texas Instruments SN74LVC1G17 data sheet SCES351Y (July 2001, revised October 2025)",
+                        "sourceUrl": "https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf",
+                        "retrievedDate": "2026-12-05",
+                        "fields": [
+                            "datasheetInfo.part",
+                            "datasheetInfo.electrical",
+                            "datasheetInfo.thermal",
+                            "datasheetInfo.pinout"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-12-05",
+                        "verificationMethod": "Recommended operating conditions p.5; thermal information p.5 (DCK column); DC limits p.6 (-40..125 C column; the 100 uA V_OH / V_OL rows span V_CC 1.65-5.5 V and are not stored); switching characteristics p.7 (C_L 15 pF -40..85 C table, and the C_L 30 pF or 50 pF -40..125 C table stored at 50 pF); pin functions p.3."
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": []
+}

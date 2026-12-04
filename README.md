@@ -23,6 +23,7 @@ AAS is the home for **domain-agnostic analog building blocks**:
 | `dac` | AD5681, DAC8568, MCP4725, AD9744 |
 | `digitalPotentiometer` | AD5160, MCP41xx, TPL0401, DS1809 |
 | `digitalIsolator` | ISO7741, ADuM1401, Si8641, ISOW7741 (isoPower), ISO1042 (isolated CAN) |
+| `logicGate` | SN74LVC1G17 (Schmitt buffer), SN74AHC1G04, 74HC00, SN74LVC1T45 (level shifter) |
 | `currentSensor` | ACS724, TMCS1100, MLX91220, LEM LA 55-P (closed-loop transducer) |
 
 Isolated amplifiers and isolated delta-sigma modulators / ADCs (AMC1301, AMC1306, AD7403, ADuM7701) are `differenceAmplifier` / `adc` carrying `electrical.isolation`, the shared PEAS `isolationRating` block that digital isolators, current sensors and CTAS isolated controllers also use.
@@ -40,7 +41,7 @@ The boundary test: if the part's reason-for-being is *controlling or sensing a p
 ```
 AAS document
   inputs       designRequirements seed (+ optional operatingPoints)
-  <family>     exactly one of the 17 families (the table above plus the ideal behavioural blocks `multiplier`, `summer`, `integrator`) (the field name is the discriminator)
+  <family>     exactly one of the 18 families (the table above plus the ideal behavioural blocks `multiplier`, `summer`, `integrator`) (the field name is the discriminator)
   outputs[]    per-operating-point results (powerDissipation, thermal, selection)
 ```
 

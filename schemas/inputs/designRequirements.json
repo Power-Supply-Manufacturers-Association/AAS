@@ -27,6 +27,7 @@
                         "dac",
                         "digitalPotentiometer",
                         "digitalIsolator",
+                        "logicGate",
                         "currentSensor",
                         "multiplier",
                         "integrator",
