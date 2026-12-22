@@ -10,11 +10,11 @@ AAS is the home for **domain-agnostic analog building blocks**:
 
 | Family (top-level discriminator) | Examples |
 | --- | --- |
-| `operationalAmplifier` | OPA192, TLV9061, ADA4522 |
+| `operationalAmplifier` | OPA192, TLV9061, ADA4522; THS3201 (current feedback), THS4501 (fully differential) |
 | `comparator` | LM393, TLV3201, LT1716 |
 | `instrumentationAmplifier` | AD620, INA128, AD8421 |
 | `differenceAmplifier` | INA117, AD8276, AD8475 |
-| `programmableGainAmplifier` | PGA280, MCP6S26, AD8253 |
+| `programmableGainAmplifier` | PGA280, MCP6S26, AD8253; LMH6504 (continuous VGA) |
 | `buffer` | BUF634, LMH6321 (line driver), AD8075 (video) |
 | `sampleHold` | LF398, AD783, AD9101 |
 | `analogSwitch` | ADG1419, TS5A23159, DG419 |

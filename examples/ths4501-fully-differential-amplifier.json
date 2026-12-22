@@ -1,0 +1,103 @@
+{
+  "inputs": {
+    "designRequirements": {
+      "name": "fully-differential ADC driver, 5 V to +/-5 V supply",
+      "deviceType": "operationalAmplifier",
+      "minimumChannels": 1,
+      "supplyVoltage": {
+        "minimum": 4.5,
+        "maximum": 15
+      },
+      "outputConfiguration": "fullyDifferential"
+    }
+  },
+  "operationalAmplifier": {
+    "manufacturerInfo": {
+      "name": "Texas Instruments",
+      "reference": "THS4501",
+      "status": "production",
+      "description": "High-Speed Fully Differential Amplifier, +/-5 V",
+      "orderableCodes": [
+        {
+          "code": "THS4501IDR",
+          "package": "SOIC (D)"
+        }
+      ],
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "THS4501ID",
+          "case": "SOIC-8",
+          "package": "SOIC (D)"
+        },
+        "electrical": {
+          "numberOfChannels": 1,
+          "inputOffsetVoltage": 0.007,
+          "inputBiasCurrent": 4.6e-06,
+          "commonModeRejectionRatio": 80,
+          "slewRate": 2800000000.0,
+          "voltageNoiseDensity": 7e-09,
+          "harmonicDistortion": [
+            {
+              "frequency": 8000000.0,
+              "secondHarmonic": -82,
+              "thirdHarmonic": -97
+            }
+          ],
+          "supply": {
+            "minimumSupplyVoltage": 4.5,
+            "maximumSupplyVoltage": 15,
+            "quiescentCurrentPerChannel": 0.023
+          },
+          "gainBandwidthProduct": 300000000.0,
+          "outputCurrent": 0.12,
+          "inputStage": "bipolar",
+          "outputConfiguration": "fullyDifferential",
+          "railToRailInput": false,
+          "railToRailOutput": false,
+          "inputIncludesNegativeRail": true
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "minimum": -40,
+            "maximum": 85
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerParametric",
+            "sourceName": "Texas Instruments THS4501 product page (parametric and ordering tables)",
+            "sourceUrl": "https://www.ti.com/product/THS4501",
+            "retrievedDate": "2026-12-21",
+            "fields": [
+              "manufacturerInfo.status",
+              "manufacturerInfo.description",
+              "manufacturerInfo.orderableCodes",
+              "datasheetInfo.part.partNumber",
+              "datasheetInfo.part.case",
+              "datasheetInfo.part.package",
+              "datasheetInfo.electrical.numberOfChannels",
+              "datasheetInfo.electrical.inputOffsetVoltage",
+              "datasheetInfo.electrical.inputBiasCurrent",
+              "datasheetInfo.electrical.commonModeRejectionRatio",
+              "datasheetInfo.electrical.slewRate",
+              "datasheetInfo.electrical.voltageNoiseDensity",
+              "datasheetInfo.electrical.harmonicDistortion",
+              "datasheetInfo.electrical.supply",
+              "datasheetInfo.electrical.gainBandwidthProduct",
+              "datasheetInfo.electrical.outputCurrent",
+              "datasheetInfo.electrical.inputStage",
+              "datasheetInfo.electrical.outputConfiguration",
+              "datasheetInfo.electrical.railToRailInput",
+              "datasheetInfo.electrical.railToRailOutput",
+              "datasheetInfo.electrical.inputIncludesNegativeRail",
+              "datasheetInfo.thermal.operatingTemperature"
+            ],
+            "verification": "valuesReadFromSource",
+            "verificationDate": "2026-12-22"
+          }
+        ]
+      }
+    }
+  },
+  "outputs": []
+}

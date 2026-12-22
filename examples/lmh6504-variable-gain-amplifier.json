@@ -1,0 +1,74 @@
+{
+  "inputs": {
+    "designRequirements": {
+      "name": "analog-controlled variable-gain stage",
+      "deviceType": "programmableGainAmplifier",
+      "minimumChannels": 1,
+      "gainControl": "continuous"
+    }
+  },
+  "programmableGainAmplifier": {
+    "manufacturerInfo": {
+      "name": "Texas Instruments",
+      "reference": "LMH6504",
+      "status": "nrnd",
+      "description": "Wideband, Low Power, Variable Gain Amplifier",
+      "orderableCodes": [
+        {
+          "code": "LMH6504MAX/NOPB",
+          "package": "SOIC (D)"
+        }
+      ],
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "LMH6504MA/NOPB",
+          "case": "SOIC-8",
+          "package": "SOIC (D)"
+        },
+        "electrical": {
+          "numberOfChannels": 1,
+          "slewRate": 1500000000.0,
+          "supply": {
+            "minimumSupplyVoltage": 7,
+            "maximumSupplyVoltage": 12
+          },
+          "gainControl": "continuous",
+          "inputType": "differential",
+          "outputType": "singleEnded"
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "minimum": -40,
+            "maximum": 85
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerParametric",
+            "sourceName": "Texas Instruments LMH6504 product page (parametric and ordering tables)",
+            "sourceUrl": "https://www.ti.com/product/LMH6504",
+            "retrievedDate": "2026-12-21",
+            "fields": [
+              "manufacturerInfo.status",
+              "manufacturerInfo.description",
+              "manufacturerInfo.orderableCodes",
+              "datasheetInfo.part.partNumber",
+              "datasheetInfo.part.case",
+              "datasheetInfo.part.package",
+              "datasheetInfo.electrical.numberOfChannels",
+              "datasheetInfo.electrical.slewRate",
+              "datasheetInfo.electrical.supply",
+              "datasheetInfo.electrical.gainControl",
+              "datasheetInfo.electrical.inputType",
+              "datasheetInfo.electrical.outputType",
+              "datasheetInfo.thermal.operatingTemperature"
+            ],
+            "verification": "valuesReadFromSource",
+            "verificationDate": "2026-12-22"
+          }
+        ]
+      }
+    }
+  },
+  "outputs": []
+}

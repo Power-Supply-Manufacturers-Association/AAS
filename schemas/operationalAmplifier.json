@@ -110,7 +110,7 @@
         },
         "electrical": {
             "title": "operationalAmplifierElectrical",
-            "description": "Op-amp electricals: the shared amplifierCommon DC/noise/supply core plus op-amp-specific dynamics. Rail-to-rail input/output are kept as booleans (the parametric-search filters); the underlying V_CM range / output swing are not separately modelled to avoid redundancy. GBW and unity-gain bandwidth are the same quantity for unity-gain-stable VFAs and are stored once as gainBandwidthProduct.",
+            "description": "Op-amp electricals: the shared amplifierCommon DC/noise/supply core plus op-amp-specific dynamics. Rail-to-rail input/output are kept as booleans (the parametric-search filters); the underlying V_CM range / output swing are not separately modelled to avoid redundancy. GBW and unity-gain bandwidth are the same quantity for unity-gain-stable VFAs and are stored once as gainBandwidthProduct. Two orthogonal circuit axes: feedbackTopology (voltageFeedback / currentFeedback) and outputConfiguration (singleEnded / fullyDifferential). A current-feedback part gets the currentFeedbackElectrical fields and may not carry gainBandwidthProduct or openLoopGain; a fully-differential part gets the fullyDifferentialElectrical fields. Those fields are rejected on any other op amp.",
             "allOf": [
                 {
                     "$ref": "./utils.json#/$defs/amplifierCommon"
@@ -133,7 +133,7 @@
                             "minimum": 0
                         },
                         "architecture": {
-                            "description": "Functional architecture / family.",
+                            "description": "Functional architecture / family. The values currentFeedback and fullyDifferential are DEPRECATED (phase 1): use feedbackTopology / outputConfiguration. While they remain, a record carrying one of them may not state the contradicting axis value; they are removed once the live records are migrated.",
                             "type": "string",
                             "enum": [
                                 "generalPurpose",
@@ -177,11 +177,264 @@
                         "hasShutdown": {
                             "description": "True if the part has a shutdown / enable pin.",
                             "type": "boolean"
+                        },
+                        "feedbackTopology": {
+                            "$ref": "#/$defs/feedbackTopology"
+                        },
+                        "outputConfiguration": {
+                            "$ref": "#/$defs/outputConfiguration"
+                        },
+                        "inputIncludesNegativeRail": {
+                            "description": "True if the input common-mode range includes the negative rail without being rail-to-rail (TI parametric 'Rail-to-rail: In to V-').",
+                            "type": "boolean"
+                        },
+                        "slewRateGain": {
+                            "description": "Closed-loop gain at which slewRate is specified, in V/V.",
+                            "type": "number"
+                        },
+                        "slewRateOutputStep": {
+                            "description": "Output step at which slewRate is specified, in V.",
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                        },
+                        "shortCircuitOutputCurrent": {
+                            "description": "Output short-circuit current, in A.",
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                        },
+                        "settlingTime": {
+                            "description": "Settling time at each printed accuracy / output step.",
+                            "type": "array",
+                            "items": {
+                                "$ref": "./utils.json#/$defs/settlingPoint"
+                            },
+                            "minItems": 1
                         }
                     }
+                },
+                {
+                    "if": {
+                        "required": [
+                            "feedbackTopology"
+                        ],
+                        "properties": {
+                            "feedbackTopology": {
+                                "const": "currentFeedback"
+                            }
+                        }
+                    },
+                    "then": {
+                        "$ref": "#/$defs/currentFeedbackElectrical"
+                    }
+                },
+                {
+                    "if": {
+                        "required": [
+                            "outputConfiguration"
+                        ],
+                        "properties": {
+                            "outputConfiguration": {
+                                "const": "fullyDifferential"
+                            }
+                        }
+                    },
+                    "then": {
+                        "$ref": "#/$defs/fullyDifferentialElectrical"
+                    }
+                },
+                {
+                    "description": "PHASE 1 transition rule: the deprecated architecture values must not contradict the new axes (architecture currentFeedback with feedbackTopology voltageFeedback, or architecture fullyDifferential with outputConfiguration singleEnded, is rejected). The axis is not required, so records not yet migrated stay valid. Removed with the two enum values in phase 2.",
+                    "allOf": [
+                        {
+                            "if": {
+                                "required": [
+                                    "architecture"
+                                ],
+                                "properties": {
+                                    "architecture": {
+                                        "const": "currentFeedback"
+                                    }
+                                }
+                            },
+                            "then": {
+                                "properties": {
+                                    "feedbackTopology": {
+                                        "const": "currentFeedback"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "if": {
+                                "required": [
+                                    "architecture"
+                                ],
+                                "properties": {
+                                    "architecture": {
+                                        "const": "fullyDifferential"
+                                    }
+                                }
+                            },
+                            "then": {
+                                "properties": {
+                                    "outputConfiguration": {
+                                        "const": "fullyDifferential"
+                                    }
+                                }
+                            }
+                        }
+                    ]
                 }
             ],
             "unevaluatedProperties": false
+        },
+        "feedbackTopology": {
+            "title": "feedbackTopology",
+            "description": "Feedback topology. voltageFeedback = classic VFA (GBW is meaningful); currentFeedback = CFA (low-impedance inverting input, bandwidth set by the feedback resistor, no meaningful GBW or voltage open-loop gain).",
+            "type": "string",
+            "enum": [
+                "voltageFeedback",
+                "currentFeedback"
+            ]
+        },
+        "outputConfiguration": {
+            "title": "outputConfiguration",
+            "description": "singleEnded = one output; fullyDifferential = complementary outputs whose common mode is set by a VOCM input (FDA / differential ADC driver).",
+            "type": "string",
+            "enum": [
+                "singleEnded",
+                "fullyDifferential"
+            ]
+        },
+        "currentFeedbackElectrical": {
+            "title": "currentFeedbackElectrical",
+            "description": "CFA-only electricals. A CFA has no meaningful GBW or voltage open-loop gain: its bandwidth is set by R_F and is stored per gain in bandwidthVsGain (TI's 'BW at Acl' + 'Acl, min spec gain' make one point). inputBiasCurrent (amplifierCommon) is the NON-inverting input; the inverting input has its own field. Noise/bias are unmatched between the two inputs.",
+            "type": "object",
+            "properties": {
+                "gainBandwidthProduct": false,
+                "openLoopGain": false,
+                "transimpedance": {
+                    "description": "Open-loop transimpedance Z_OL at DC, in Ohm (datasheets print kOhm/MOhm or dBOhm: convert dBOhm only when the sheet labels it so).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "invertingInputResistance": {
+                    "description": "Inverting-input (buffer output) resistance R_I, in Ohm.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "nonInvertingInputResistance": {
+                    "description": "Non-inverting input resistance, in Ohm.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "nonInvertingInputCapacitance": {
+                    "description": "Non-inverting input capacitance, in F.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "invertingInputBiasCurrent": {
+                    "description": "Inverting-input bias current (max magnitude), in A.",
+                    "type": "number"
+                },
+                "nonInvertingInputCurrentNoiseDensity": {
+                    "description": "Non-inverting input current noise density, in A/sqrt(Hz).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "invertingInputCurrentNoiseDensity": {
+                    "description": "Inverting input current noise density, in A/sqrt(Hz).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "currentNoiseDensityFrequency": {
+                    "description": "Frequency at which the current noise densities are specified, in Hz.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "bandwidthVsGain": {
+                    "description": "Small-signal -3 dB bandwidth at each gain (with that gain's recommended R_F); value in Hz.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "./utils.json#/$defs/gainPoint"
+                    },
+                    "minItems": 1
+                },
+                "feedbackResistanceVsGain": {
+                    "description": "Recommended feedback resistor R_F at each gain; value in Ohm.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "./utils.json#/$defs/gainPoint"
+                    },
+                    "minItems": 1
+                },
+                "flatnessBandwidthVsGain": {
+                    "description": "0.1 dB gain-flatness bandwidth at each gain; value in Hz.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "./utils.json#/$defs/gainPoint"
+                    },
+                    "minItems": 1
+                },
+                "differentialGainError": {
+                    "description": "Video differential gain (NTSC/PAL), as a fraction (0.0001 = 0.01 %).",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "differentialPhaseError": {
+                    "description": "Video differential phase, in rad.",
+                    "type": "number",
+                    "minimum": 0
+                }
+            }
+        },
+        "fullyDifferentialElectrical": {
+            "title": "fullyDifferentialElectrical",
+            "description": "FDA-only electricals. Offset, noise and CMRR in amplifierCommon are differential and input-referred; slewRate is the differential output slew; minimumStableGain is the differential gain. The VOCM loop is a second amplifier with its own range, offset and bandwidth. Output common-mode range is stored as headroom from each rail so it is comparable across supplies.",
+            "type": "object",
+            "properties": {
+                "outputCommonModeRange": {
+                    "description": "Usable VOCM / output common-mode range as headroom from each rail, in V (THS4521: V- + 0.9 V to V+ - 1.1 V gives {0.9, 1.1}).",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "negativeRailHeadroom": {
+                            "type": "number"
+                        },
+                        "positiveRailHeadroom": {
+                            "type": "number"
+                        }
+                    }
+                },
+                "outputCommonModeOffset": {
+                    "description": "Output common-mode offset |V_OUT,CM - V_OCM| (max), in V.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "outputCommonModeBandwidth": {
+                    "description": "Small-signal -3 dB bandwidth of the VOCM loop, in Hz.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "outputCommonModeSlewRate": {
+                    "description": "Slew rate of the VOCM loop, in V/s.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "vocmInputResistance": {
+                    "description": "Input resistance of the VOCM pin, in Ohm.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "vocmSelfBiased": {
+                    "description": "True if a floating VOCM pin is held at mid-supply by an internal divider; false if it must be driven.",
+                    "type": "boolean"
+                },
+                "outputBalanceError": {
+                    "description": "Output balance error (common-mode output / differential output), in dB.",
+                    "type": "number"
+                }
+            }
         }
     }
 }

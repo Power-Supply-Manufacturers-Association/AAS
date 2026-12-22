@@ -42,6 +42,8 @@
             "dualSupply": true,
             "quiescentCurrentPerChannel": 0.001
           },
+          "feedbackTopology": "voltageFeedback",
+          "outputConfiguration": "singleEnded",
           "gainBandwidthProduct": 10000000,
           "openLoopGain": 140,
           "outputCurrent": 0.065,

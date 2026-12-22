@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Validate AAS schemas + examples against the PSMA cross-repo registry.
 
-Three gates:
+Four gates:
   1. every AAS schema meta-validates AND every $ref it contains resolves
      against the cross-repo registry (catches dangling refs);
   2. each examples/*.json validates against AAS.json;
-  3. each example is also a valid PEAS document (the `analog` branch).
+  3. each example is also a valid PEAS document (the `analog` branch);
+  4. negative cases: mutations of the examples that the schema MUST reject
+     (each must FAIL), with positive controls that must still pass.
 
 NOTE: gate 3: PEAS citizenship (PEAS has the `analog` branch; a skip is a FAILURE).
 not something to silence.
 """
+import copy
 import glob
 import json
 import os
@@ -48,6 +51,69 @@ def iter_refs(node):
     elif isinstance(node, list):
         for item in node:
             yield from iter_refs(item)
+
+
+def _mutate(doc, path, value):
+    """Return a deep copy of doc with value set at path (list of keys); value
+    DELETE removes the key."""
+    out = copy.deepcopy(doc)
+    node = out
+    for k in path[:-1]:
+        node = node[k]
+    if value is DELETE:
+        del node[path[-1]]
+    else:
+        node[path[-1]] = value
+    return out
+
+
+DELETE = object()
+OPA_EL = ["operationalAmplifier", "manufacturerInfo", "datasheetInfo", "electrical"]
+PGA_EL = ["programmableGainAmplifier", "manufacturerInfo", "datasheetInfo", "electrical"]
+
+
+def negative_cases():
+    """(label, example file, [(path, value), ...], must_be_valid)."""
+    return [
+        # positive controls: the mutation machinery itself and the phase-1 rule
+        ("control: unmodified VFA example", "opa192-precision-opamp.json", [], True),
+        ("control: unmodified CFA example", "ths3201-current-feedback-opamp.json", [], True),
+        ("control: unmodified continuous VGA example", "lmh6504-variable-gain-amplifier.json", [], True),
+        ("control: deprecated architecture currentFeedback without feedbackTopology (phase 1, unmigrated record)",
+         "opa192-precision-opamp.json",
+         [(OPA_EL + ["architecture"], "currentFeedback"), (OPA_EL + ["feedbackTopology"], DELETE)], True),
+        ("control: continuousAndDiscrete PGA keeps gainValues",
+         "lmh6504-variable-gain-amplifier.json",
+         [(PGA_EL + ["gainControl"], "continuousAndDiscrete"), (PGA_EL + ["gainValues"], [1, 10])], True),
+        # negatives: each must be rejected
+        ("CFA field (transimpedance) on a voltage-feedback op amp", "opa192-precision-opamp.json",
+         [(OPA_EL + ["transimpedance"], 1e6)], False),
+        ("CFA field (transimpedance) on an op amp with no feedbackTopology", "opa192-precision-opamp.json",
+         [(OPA_EL + ["feedbackTopology"], DELETE), (OPA_EL + ["transimpedance"], 1e6)], False),
+        ("gainBandwidthProduct on a current-feedback op amp", "ths3201-current-feedback-opamp.json",
+         [(OPA_EL + ["gainBandwidthProduct"], 1.8e9)], False),
+        ("openLoopGain on a current-feedback op amp", "ths3201-current-feedback-opamp.json",
+         [(OPA_EL + ["openLoopGain"], 119)], False),
+        ("FDA field (vocmSelfBiased) on a single-ended op amp", "opa192-precision-opamp.json",
+         [(OPA_EL + ["vocmSelfBiased"], True)], False),
+        ("architecture currentFeedback contradicting feedbackTopology voltageFeedback", "opa192-precision-opamp.json",
+         [(OPA_EL + ["architecture"], "currentFeedback")], False),
+        ("architecture fullyDifferential contradicting outputConfiguration singleEnded", "opa192-precision-opamp.json",
+         [(OPA_EL + ["architecture"], "fullyDifferential")], False),
+        ("distortionPoint with a positive dBc", "ths3201-current-feedback-opamp.json",
+         [(OPA_EL + ["harmonicDistortion"], [{"frequency": 1e7, "secondHarmonic": 69}])], False),
+        ("continuous PGA with gainValues", "lmh6504-variable-gain-amplifier.json",
+         [(PGA_EL + ["gainValues"], [1, 2, 4])], False),
+        ("continuous PGA with a digitalInterface", "lmh6504-variable-gain-amplifier.json",
+         [(PGA_EL + ["digitalInterface"], ["SPI"])], False),
+        ("continuous-gain field (maximumGain) on a discrete PGA", "lmh6504-variable-gain-amplifier.json",
+         [(PGA_EL + ["gainControl"], "discrete"), (PGA_EL + ["maximumGain"], 10)], False),
+        ("designRequirements gainControl seed under deviceType operationalAmplifier", "opa192-precision-opamp.json",
+         [(["inputs", "designRequirements", "gainControl"], "continuous")], False),
+        ("designRequirements feedbackTopology seed under deviceType programmableGainAmplifier",
+         "lmh6504-variable-gain-amplifier.json",
+         [(["inputs", "designRequirements", "feedbackTopology"], "currentFeedback")], False),
+    ]
 
 
 def main():
@@ -122,6 +188,23 @@ def main():
     except Exception as exc:
         errors += 1
         print(f"\nFAIL: citizenship gate cannot run (PEAS not resolvable): {exc}")
+
+    # 4. negative cases — mutations that MUST be rejected, plus positive controls
+    ran = 0
+    for label, fname, muts, must_be_valid in negative_cases():
+        doc = json.load(open(os.path.join(HERE, "examples", fname)))
+        for path, value in muts:
+            doc = _mutate(doc, path, value)
+        valid = not any(True for _ in validator.iter_errors(doc))
+        ran += 1
+        if valid != must_be_valid:
+            errors += 1
+            print(f"\nNEGATIVE-GATE FAIL ({'expected valid' if must_be_valid else 'expected REJECTED'}): {label}")
+        else:
+            print(f"  {'control OK' if must_be_valid else 'rejected OK'}: {label}")
+    if ran == 0:
+        errors += 1
+        print("\nFAIL: negative gate ran 0 cases")
 
     print("\n" + ("PASS" if errors == 0 else f"FAIL ({errors} errors)"))
     sys.exit(1 if errors else 0)

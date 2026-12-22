@@ -110,7 +110,7 @@
         },
         "electrical": {
             "title": "programmableGainAmplifierElectrical",
-            "description": "PGA electricals: amplifierCommon core plus the discrete gain set, its programming interface and optional input mux. Gain is achieved by a switched-resistor ladder, so the achievable values are the enumerated gainValues (min/max/count are derived from it). Bandwidth varies per gain, so it is stored as a (gain, value) array. CMRR-vs-gain is null for op-amp-style PGAs that do not specify it.",
+            "description": "PGA electricals: amplifierCommon core plus the discrete gain set, its programming interface and optional input mux. Gain is achieved by a switched-resistor ladder, so the achievable values are the enumerated gainValues (min/max/count are derived from it). Bandwidth varies per gain, so it is stored as a (gain, value) array. CMRR-vs-gain is null for op-amp-style PGAs that do not specify it. gainControl splits the family: discrete = the gainValues ladder (also the default when gainControl is absent); continuous = an analog control voltage sets the gain (continuousGainControl fields; gainValues, gainProgression and digitalInterface rejected); continuousAndDiscrete = both stages (both field sets allowed).",
             "allOf": [
                 {
                     "$ref": "./utils.json#/$defs/amplifierCommon"
@@ -169,11 +169,134 @@
                                 "opAmpPga",
                                 "instrumentationPga"
                             ]
+                        },
+                        "gainControl": {
+                            "$ref": "#/$defs/gainControl"
+                        },
+                        "gainError": {
+                            "description": "Gain error at each programmed gain (max magnitude), as a fraction.",
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "inputType": {
+                            "$ref": "./utils.json#/$defs/inputType"
+                        },
+                        "outputType": {
+                            "description": "Output configuration (LMH6514/6518 drive an ADC differentially).",
+                            "type": "string",
+                            "enum": [
+                                "singleEnded",
+                                "differential"
+                            ]
+                        },
+                        "outputCurrent": {
+                            "description": "Rated output drive current, in A.",
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                        },
+                        "hasShutdown": {
+                            "description": "True if the part has a shutdown / power-down pin.",
+                            "type": "boolean"
+                        },
+                        "hasOutputClamp": {
+                            "description": "True if the output has integrated voltage clamps (TI 'Integrated Clamps').",
+                            "type": "boolean"
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "required": [
+                            "gainControl"
+                        ],
+                        "properties": {
+                            "gainControl": {
+                                "enum": [
+                                    "continuous",
+                                    "continuousAndDiscrete"
+                                ]
+                            }
+                        }
+                    },
+                    "then": {
+                        "$ref": "#/$defs/continuousGainControl"
+                    }
+                },
+                {
+                    "if": {
+                        "required": [
+                            "gainControl"
+                        ],
+                        "properties": {
+                            "gainControl": {
+                                "const": "continuous"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "gainValues": false,
+                            "gainProgression": false,
+                            "digitalInterface": false
                         }
                     }
                 }
             ],
             "unevaluatedProperties": false
+        },
+        "gainControl": {
+            "title": "gainControl",
+            "description": "discrete = a ladder of selectable gains (gainValues); continuous = gain varies continuously with an analog control voltage; continuousAndDiscrete = both stages (VCA2615).",
+            "type": "string",
+            "enum": [
+                "discrete",
+                "continuous",
+                "continuousAndDiscrete"
+            ]
+        },
+        "continuousGainControl": {
+            "title": "continuousGainControl",
+            "description": "Continuously controlled (VGA / VCA) gain. Slope is derived (gain range / control range for a linear law) and not stored.",
+            "type": "object",
+            "properties": {
+                "minimumGain": {
+                    "description": "Lowest specified gain, in V/V (0 for multiplier-type VCAs such as LMH6504).",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "maximumGain": {
+                    "description": "Highest specified gain, in V/V.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "gainControlLaw": {
+                    "description": "linearInDecibels = gain in dB linear in V_G (VCA810); linearInVoltsPerVolt = gain in V/V linear in V_G (LMH6504, VCA822).",
+                    "type": "string",
+                    "enum": [
+                        "linearInDecibels",
+                        "linearInVoltsPerVolt"
+                    ]
+                },
+                "gainControlVoltageRange": {
+                    "description": "Control-voltage span from minimumGain to maximumGain, in V (signed limits).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "gainConformanceError": {
+                    "description": "Maximum deviation of the gain from the stated law over the control range, in dB.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "gainControlBandwidth": {
+                    "description": "Small-signal -3 dB bandwidth of the gain-control input, in Hz.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "gainControlInputResistance": {
+                    "description": "Input resistance of the gain-control pin, in Ohm.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            }
         }
     }
 }

@@ -133,6 +133,84 @@
                 "value"
             ]
         },
+        "distortionPoint": {
+            "title": "distortionPoint",
+            "description": "Harmonic / intermodulation distortion at one stated test condition. Values are dBc and NEGATIVE (-69 = 69 dB below the carrier); TI's parametric table prints the magnitude (69), the importer negates it.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "frequency"
+            ],
+            "properties": {
+                "frequency": {
+                    "description": "Fundamental (or two-tone centre) frequency, in Hz.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "secondHarmonic": {
+                    "description": "HD2, in dBc.",
+                    "type": "number",
+                    "maximum": 0
+                },
+                "thirdHarmonic": {
+                    "description": "HD3, in dBc.",
+                    "type": "number",
+                    "maximum": 0
+                },
+                "thirdOrderIntermodulation": {
+                    "description": "Two-tone IMD3, in dBc.",
+                    "type": "number",
+                    "maximum": 0
+                },
+                "toneSpacing": {
+                    "description": "Two-tone spacing for IMD3, in Hz.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "gain": {
+                    "description": "Closed-loop gain of the test circuit, in V/V.",
+                    "type": "number"
+                },
+                "outputVoltage": {
+                    "description": "Output amplitude, peak-to-peak (differential for an FDA), in V.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "loadResistance": {
+                    "description": "Load resistance, in Ohm.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            }
+        },
+        "settlingPoint": {
+            "title": "settlingPoint",
+            "description": "Settling time to a stated accuracy for a stated output step.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "accuracy",
+                "time"
+            ],
+            "properties": {
+                "accuracy": {
+                    "description": "Settling band as a fraction of the step (0.001 = 0.1 %).",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                },
+                "time": {
+                    "description": "Settling time, in s.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "outputStep": {
+                    "description": "Output step size, in V.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            }
+        },
         "amplifierCommon": {
             "title": "amplifierCommon",
             "description": "Electrical parameters shared by the linear-amplifier families (operationalAmplifier, instrumentationAmplifier, differenceAmplifier, programmableGainAmplifier, buffer). Open base: a family extends it by allOf and closes the composed object with unevaluatedProperties:false. Derivable quantities are deliberately omitted (no total supply current; no SINAD/ENOB).",
@@ -182,6 +260,14 @@
                     "description": "Frequency at which voltageNoiseDensity is specified, in Hz (typically 1000).",
                     "type": "number",
                     "minimum": 0
+                },
+                "harmonicDistortion": {
+                    "description": "HD2/HD3/IMD3 at each printed test condition.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/distortionPoint"
+                    },
+                    "minItems": 1
                 },
                 "supply": {
                     "$ref": "#/$defs/supply"

@@ -1,0 +1,100 @@
+{
+  "inputs": {
+    "designRequirements": {
+      "name": "single-channel current-feedback amplifier for a wideband line driver",
+      "deviceType": "operationalAmplifier",
+      "minimumChannels": 1,
+      "feedbackTopology": "currentFeedback"
+    }
+  },
+  "operationalAmplifier": {
+    "manufacturerInfo": {
+      "name": "Texas Instruments",
+      "reference": "THS3201",
+      "status": "nrnd",
+      "description": "1.8GHz Current Feedback Amplifier",
+      "orderableCodes": [
+        {
+          "code": "THS3201DR",
+          "package": "SOIC (D)"
+        }
+      ],
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "THS3201D",
+          "case": "SOIC-8",
+          "package": "SOIC (D)"
+        },
+        "electrical": {
+          "numberOfChannels": 1,
+          "inputOffsetVoltage": 0.003,
+          "inputOffsetVoltageDrift": 1e-05,
+          "commonModeRejectionRatio": 71,
+          "slewRate": 6700000000.0,
+          "voltageNoiseDensity": 1.65e-09,
+          "voltageNoiseDensityFrequency": 1000,
+          "harmonicDistortion": [
+            {
+              "frequency": 10000000.0,
+              "secondHarmonic": -69,
+              "thirdHarmonic": -75
+            }
+          ],
+          "supply": {
+            "quiescentCurrentPerChannel": 0.014
+          },
+          "outputCurrent": 0.115,
+          "feedbackTopology": "currentFeedback",
+          "railToRailInput": false,
+          "railToRailOutput": false,
+          "bandwidthVsGain": [
+            {
+              "gain": 1,
+              "value": 1800000000.0
+            }
+          ]
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "minimum": -40,
+            "maximum": 85
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerParametric",
+            "sourceName": "Texas Instruments THS3201 product page (parametric and ordering tables)",
+            "sourceUrl": "https://www.ti.com/product/THS3201",
+            "retrievedDate": "2026-12-21",
+            "fields": [
+              "manufacturerInfo.status",
+              "manufacturerInfo.description",
+              "manufacturerInfo.orderableCodes",
+              "datasheetInfo.part.partNumber",
+              "datasheetInfo.part.case",
+              "datasheetInfo.part.package",
+              "datasheetInfo.electrical.numberOfChannels",
+              "datasheetInfo.electrical.inputOffsetVoltage",
+              "datasheetInfo.electrical.inputOffsetVoltageDrift",
+              "datasheetInfo.electrical.commonModeRejectionRatio",
+              "datasheetInfo.electrical.slewRate",
+              "datasheetInfo.electrical.voltageNoiseDensity",
+              "datasheetInfo.electrical.voltageNoiseDensityFrequency",
+              "datasheetInfo.electrical.harmonicDistortion",
+              "datasheetInfo.electrical.supply",
+              "datasheetInfo.electrical.outputCurrent",
+              "datasheetInfo.electrical.feedbackTopology",
+              "datasheetInfo.electrical.railToRailInput",
+              "datasheetInfo.electrical.railToRailOutput",
+              "datasheetInfo.electrical.bandwidthVsGain",
+              "datasheetInfo.thermal.operatingTemperature"
+            ],
+            "verification": "valuesReadFromSource",
+            "verificationDate": "2026-12-22"
+          }
+        ]
+      }
+    }
+  },
+  "outputs": []
+}

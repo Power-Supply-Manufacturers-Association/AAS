@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://psma.com/aas/inputs/designRequirements.json",
     "title": "designRequirements",
-    "description": "The requirements an analog IC must comply with. Built on the PEAS designRequirementsBase mixin, with a deviceType discriminator that aligns with AAS's top-level family discriminator, plus a small set of generic selection seeds. Unlike SAS, AAS keeps a single generic seed rather than an 11-branch per-family oneOf: analog-IC selection seeds are looser (a designer usually filters on family + a couple of headline specs), so a per-family required-ratings oneOf would add fields without adding coverage. Family-specific required ratings, if ever needed, can be added later as a deviceType-discriminated oneOf.",
+    "description": "The requirements an analog IC must comply with. Built on the PEAS designRequirementsBase mixin, with a deviceType discriminator that aligns with AAS's top-level family discriminator, plus a small set of generic selection seeds. Unlike SAS, AAS keeps a single generic seed rather than an 11-branch per-family oneOf: analog-IC selection seeds are looser (a designer usually filters on family + a couple of headline specs), so a per-family required-ratings oneOf would add fields without adding coverage. Family-specific required ratings, if ever needed, can be added later as a deviceType-discriminated oneOf. Family-gated seeds (2026-12): operationalAmplifier adds feedbackTopology / outputConfiguration, programmableGainAmplifier adds gainControl / requiredGainRange; the top-level unevaluatedProperties:false rejects them for any other deviceType.",
     "allOf": [
         {
             "$ref": "https://psma.com/peas/utils.json#/$defs/designRequirementsBase"
@@ -67,6 +67,45 @@
             "required": [
                 "deviceType"
             ]
+        },
+        {
+            "if": {
+                "properties": {
+                    "deviceType": {
+                        "const": "operationalAmplifier"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "feedbackTopology": {
+                        "$ref": "../operationalAmplifier.json#/$defs/feedbackTopology"
+                    },
+                    "outputConfiguration": {
+                        "$ref": "../operationalAmplifier.json#/$defs/outputConfiguration"
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "deviceType": {
+                        "const": "programmableGainAmplifier"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "gainControl": {
+                        "$ref": "../programmableGainAmplifier.json#/$defs/gainControl"
+                    },
+                    "requiredGainRange": {
+                        "description": "Gain span the part must cover, in V/V.",
+                        "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                    }
+                }
+            }
         }
     ],
     "$defs": {},
