@@ -70,6 +70,8 @@ def _mutate(doc, path, value):
 DELETE = object()
 OPA_EL = ["operationalAmplifier", "manufacturerInfo", "datasheetInfo", "electrical"]
 PGA_EL = ["programmableGainAmplifier", "manufacturerInfo", "datasheetInfo", "electrical"]
+OPA_MI = ["operationalAmplifier", "manufacturerInfo"]
+OPA_DS = OPA_MI + ["datasheetInfo"]
 
 
 def negative_cases():
@@ -113,6 +115,24 @@ def negative_cases():
         ("designRequirements feedbackTopology seed under deviceType programmableGainAmplifier",
          "lmh6504-variable-gain-amplifier.json",
          [(["inputs", "designRequirements", "feedbackTopology"], "currentFeedback")], False),
+        # the PEAS bases: what they add is accepted, each extension stays sealed, each fact has one home
+        ("control: part.aecQualification with a grade", "opa192-precision-opamp.json",
+         [(OPA_DS + ["part", "aecQualification"], {"standard": "Q100", "grade": 1})], True),
+        ("part.aecQualification without the standard", "opa192-precision-opamp.json",
+         [(OPA_DS + ["part", "aecQualification"], {"grade": 1})], False),
+        ("control: thermal.storageTemperature", "opa192-precision-opamp.json",
+         [(OPA_DS + ["thermal", "storageTemperature"], {"minimum": -65, "maximum": 150})], True),
+        ("mechanical.pinout beside datasheetInfo.pinout's home", "opa192-precision-opamp.json",
+         [(OPA_DS + ["mechanical"], {"pinout": [{"pin": "1", "function": "output"}]})], False),
+        ("manufacturerInfo.provenance", "opa192-precision-opamp.json",
+         [(OPA_MI + ["provenance"], [{"source": "manufacturerDatasheet"}])], False),
+        ("unknown key in manufacturerInfo", "opa192-precision-opamp.json", [(OPA_MI + ["unknownKey"], 1)], False),
+        ("unknown key in part", "opa192-precision-opamp.json", [(OPA_DS + ["part", "unknownKey"], 1)], False),
+        ("unknown key in thermal", "opa192-precision-opamp.json", [(OPA_DS + ["thermal", "unknownKey"], 1)], False),
+        ("control: mechanical with a base key", "opa192-precision-opamp.json",
+         [(OPA_DS + ["mechanical"], {"length": {"nominal": 0.005}, "case": "SOIC-8"})], True),
+        ("unknown key in mechanical", "opa192-precision-opamp.json",
+         [(OPA_DS + ["mechanical"], {"length": {"nominal": 0.005}, "unknownKey": 1})], False),
     ]
 
 

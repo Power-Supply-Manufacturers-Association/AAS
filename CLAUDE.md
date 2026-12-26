@@ -21,7 +21,7 @@ AAS follows **SAS**, not CTAS: the device family is discriminated by **which top
 
 - `schemas/AAS.json` — top wrapper `{ inputs, <family>, outputs }` with `anyOf` (bare component | full doc) + a `oneOf` over the 18 family discriminators. Every valid AAS document is also a valid PEAS document (the `analog` branch).
 - `schemas/<family>.json` — one file per family (`operationalAmplifier`, `comparator`, `instrumentationAmplifier`, `differenceAmplifier`, `programmableGainAmplifier`, `buffer`, `sampleHold`, `analogSwitch`, `multiplexer`, `adc`, `dac`, `digitalPotentiometer`, `digitalIsolator`, `logicGate`, `currentSensor`, plus the behavioural `multiplier`, `summer`, `integrator`). Each holds `{ manufacturerInfo, distributorsInfo }`; `manufacturerInfo.datasheetInfo = { part, electrical, thermal, mechanical }`; `electrical` is the family-specific parametric block.
-- `schemas/utils.json` — **AAS-owned** shared sub-schemas: identification (`part`, `thermal`, `mechanical`, mirroring SAS over the PEAS `datasheetInfo*` bases) and the electrical **cores** (`supply`, `amplifierCommon`, `switchCore`, `converterDynamics`, `gainPoint`) plus the family enums (`logicFamily`, `digitalInterface`, `referenceSource`, `inputType`).
+- `schemas/utils.json` — **AAS-owned** shared sub-schemas: identification (`manufacturerInfo`, `part`, `thermal`, `mechanical`, mirroring SAS over the PEAS bases: `allOf` + `unevaluatedProperties: false`, never a re-listed base key) and the electrical **cores** (`supply`, `amplifierCommon`, `switchCore`, `converterDynamics`, `gainPoint`) plus the family enums (`logicFamily`, `digitalInterface`, `referenceSource`, `inputType`).
 - `schemas/inputs.json` + `schemas/inputs/designRequirements.json` — the design-requirements seed (built on the PEAS `designRequirementsBase` mixin) with a `deviceType` discriminator + generic selection seeds.
 - `schemas/outputs.json` — small selection-oriented output surface (`powerDissipation`, `thermal`, `selection`), each wrapping the PEAS `outputBase` provenance shell.
 - `docs/schema.md` — field-by-field reference. **Keep in sync with the schema files.**
@@ -33,7 +33,7 @@ There is **no** `data/` directory: AAS is a building-block / type repo. Finished
 
 AAS is a sibling of MAS / CAS / SAS / RAS / CTAS / CONAS under the PEAS umbrella at `/home/alf/PSMA/`. It is **not** self-contained the way MAS is:
 
-- **Reuse PEAS shared primitives by absolute `$id` URI**, never by relative path: `https://psma.com/peas/utils.json#/$defs/{datasheetInfoPartBase, datasheetInfoThermal, datasheetInfoMechanical, dimensionWithTolerance, manufacturerInfo (field pointers), distributorInfo, designRequirementsBase}` and `https://psma.com/peas/outputs/outputBase.json`.
+- **Reuse PEAS shared primitives by absolute `$id` URI**, never by relative path: `https://psma.com/peas/utils.json#/$defs/{datasheetInfoPartBase, datasheetInfoThermal, datasheetInfoMechanical, dimensionWithTolerance, manufacturerInfo, distributorInfo, designRequirementsBase}` and `https://psma.com/peas/outputs/outputBase.json`.
 - **Own the analog-family enums here** (the CONAS/CTAS pattern). If a vocabulary is used only by analog ICs, add it to `AAS/schemas/utils.json`, not PEAS.
 - PEAS pins the `analog` branch to `https://psma.com/aas/AAS.json` and the seed to `https://psma.com/aas/inputs/designRequirements.json`.
 

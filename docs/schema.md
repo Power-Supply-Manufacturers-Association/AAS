@@ -25,13 +25,13 @@ Every family file has the same outer shape (mirroring SAS `mosfet.json`):
 
 `substitutesInfo[]` (PEAS-RFC 0002) is the PEAS type every part family shares: `{partNumber (req), manufacturer, type, notes, source}`. `type: "successor"` means THIS part is superseded by the named one — one hop, as the manufacturer states it, never inferred from `status: obsolete`. The named part need not be in any catalogue (resolution is the referential pass's job), and the evidence is an ordinary `datasheetInfo.provenance[]` entry with `fields: ["substitutesInfo"]`. It rides along with a sourced part: a family object carrying only `substitutesInfo` is rejected by the seed `anyOf`.
 
-`manufacturerInfo` field definitions are `$ref`-ed from `https://psma.com/peas/utils.json#/$defs/manufacturerInfo`. An empty family object `{}` is a valid pre-librarian seed.
+`manufacturerInfo` extends `https://psma.com/peas/utils.json#/$defs/manufacturerInfo` once, in `utils.json#/$defs/manufacturerInfo`; each family adds its `datasheetInfo` and seals it. `manufacturerInfo.provenance` is refused: the provenance of a part is `datasheetInfo.provenance`. An empty family object `{}` is a valid pre-librarian seed.
 
 ## Shared identification (`utils.json`)
 
-- **`part`** — extends PEAS `datasheetInfoPartBase` (`partNumber`, `series`, `case`, `description`) with `package` (manufacturer package designation) and `qualification` (grade, e.g. AEC-Q100).
-- **`thermal`** — extends PEAS `datasheetInfoThermal` (`operatingTemperature` as a `dimensionWithTolerance` min/max in degC) with `thermalResistanceJunctionAmbient` (K/W) and `maximumPowerDissipation` (W).
-- **`mechanical`** — extends PEAS `datasheetInfoMechanical` (length/width/height/diameter/weight/shapeType/assemblyType) with `case`.
+- **`part`** — extends PEAS `datasheetInfoPartBase` (`partNumber`, `series`, `case`, `description`, `aecQualification` {`standard`, `grade`}) with `package` (manufacturer package designation) and `qualification` (grade, e.g. AEC-Q100).
+- **`thermal`** — extends PEAS `datasheetInfoThermal` (`operatingTemperature` and `storageTemperature`, each a `dimensionWithTolerance` min/max in degC) with `thermalResistanceJunctionAmbient` (K/W) and `maximumPowerDissipation` (W).
+- **`mechanical`** — extends PEAS `datasheetInfoMechanical` (length/width/height/diameter/weight/shapeType/assemblyType/landPattern) with `case`. `mechanical.pinout` is refused: the pin map is `datasheetInfo.pinout`.
 - **`pinout`** — optional per-pin function map, one entry per package pin/ball, built on the **shared PEAS `pin` base** (`https://psma.com/peas/utils.json#/$defs/pin`, hoisted from AAS 2026-08): `pin` (req, as printed: `"1"`, `"A2"`), `function` (req, the family-wide PEAS `pinFunction` vocabulary — all previous AAS values plus power-semi/connector/magnetics roles), `name` (datasheet label verbatim), `polarity` (activeHigh/activeLow, control pins); AAS extends each entry with `outputStage` (pushPull/openDrain/openCollector — decides drop-in compatibility for outputs). This is the deciding axis for IC swaps: same package ≠ same pinout (three mutually incompatible SOIC-8 single-op-amp pinouts exist). Register-map compatibility is deliberately out of scope.
 
 ## Shared electrical cores (`utils.json`)
