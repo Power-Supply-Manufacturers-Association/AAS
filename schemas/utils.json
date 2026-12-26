@@ -5,7 +5,6 @@
     "description": "Shared sub-schemas reused by every AAS per-family document (the family list is the set of component fields of AAS.json). Identification (manufacturerInfo/part/thermal/mechanical) mirrors the SAS pattern and extends the PEAS bases by allOf + unevaluatedProperties:false, so a field added to a PEAS base is accepted here without being listed again. The electrical CORES (amplifierCommon, switchCore, converterDynamics) hold the parameters that genuinely recur across several families; each family file extends the relevant core by allOf and closes it with unevaluatedProperties:false, then adds its own family-specific electricals. Family-specific electricals that no other family shares live in the per-family files, exactly as SAS keeps per-device electricals out of utils.",
     "$defs": {
         "manufacturerInfo": {
-            "title": "analogManufacturerInfo",
             "description": "Manufacturer information shared by every family. Open base over the PEAS manufacturerInfo: each family file extends it with its own datasheetInfo and seals it with unevaluatedProperties:false.",
             "allOf": [
                 {
