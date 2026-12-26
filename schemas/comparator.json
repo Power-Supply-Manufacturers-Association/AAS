@@ -162,6 +162,14 @@
                     "type": "number",
                     "minimum": 0
                 },
+                "integratedReference": {
+                    "description": "True when the part contains a voltage reference for the comparison, wired internally to a comparator input or brought out on a pin (LT6700: 400 mV at one input of each comparator). False only when the datasheet shows none. Absent = not stated.",
+                    "type": "boolean"
+                },
+                "referenceVoltage": {
+                    "description": "Voltage of the integrated reference, in V (nominal = typical, minimum / maximum = guaranteed limits). Only with integratedReference true.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
                 "outputStage": {
                     "description": "Output stage topology. Rail-to-rail is a property of push-pull/complementary stages.",
                     "type": "string",
@@ -193,6 +201,18 @@
                 },
                 "supply": {
                     "$ref": "./utils.json#/$defs/supply"
+                }
+            },
+            "dependentSchemas": {
+                "referenceVoltage": {
+                    "required": [
+                        "integratedReference"
+                    ],
+                    "properties": {
+                        "integratedReference": {
+                            "const": true
+                        }
+                    }
                 }
             }
         }

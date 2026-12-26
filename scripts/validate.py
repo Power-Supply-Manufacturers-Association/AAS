@@ -72,6 +72,15 @@ OPA_EL = ["operationalAmplifier", "manufacturerInfo", "datasheetInfo", "electric
 PGA_EL = ["programmableGainAmplifier", "manufacturerInfo", "datasheetInfo", "electrical"]
 OPA_MI = ["operationalAmplifier", "manufacturerInfo"]
 OPA_DS = OPA_MI + ["datasheetInfo"]
+CMP_EL = ["comparator", "manufacturerInfo", "datasheetInfo", "electrical"]
+ADC_EL = ["adc", "manufacturerInfo", "datasheetInfo", "electrical"]
+
+
+def _buffer(**electrical):
+    """Mutations that turn the op-amp example into a buffer with these electricals."""
+    return [(["operationalAmplifier"], DELETE), (["inputs", "designRequirements"], {"deviceType": "buffer"}),
+            (["buffer"], {"manufacturerInfo": {"name": "Texas Instruments", "datasheetInfo": {
+                "part": {"partNumber": "BUF634A"}, "electrical": electrical}}})]
 
 
 def negative_cases():
@@ -133,6 +142,33 @@ def negative_cases():
          [(OPA_DS + ["mechanical"], {"length": {"nominal": 0.005}, "case": "SOIC-8"})], True),
         ("unknown key in mechanical", "opa192-precision-opamp.json",
          [(OPA_DS + ["mechanical"], {"length": {"nominal": 0.005}, "unknownKey": 1})], False),
+        # comparator reference, op-amp switches, buffer rail-to-rail, converter reference with tolerance
+        ("control: comparator with an integrated reference", "tlv3201-comparator.json",
+         [(CMP_EL + ["integratedReference"], True),
+          (CMP_EL + ["referenceVoltage"], {"minimum": 0.392, "nominal": 0.4, "maximum": 0.408})], True),
+        ("control: comparator stated without a reference", "tlv3201-comparator.json",
+         [(CMP_EL + ["integratedReference"], False)], True),
+        ("comparator referenceVoltage without integratedReference", "tlv3201-comparator.json",
+         [(CMP_EL + ["referenceVoltage"], {"nominal": 0.4})], False),
+        ("comparator referenceVoltage with integratedReference false", "tlv3201-comparator.json",
+         [(CMP_EL + ["integratedReference"], False), (CMP_EL + ["referenceVoltage"], {"nominal": 0.4})], False),
+        ("comparator referenceVoltage as a bare number", "tlv3201-comparator.json",
+         [(CMP_EL + ["integratedReference"], True), (CMP_EL + ["referenceVoltage"], 0.4)], False),
+        ("comparator integratedReference as a string", "tlv3201-comparator.json",
+         [(CMP_EL + ["integratedReference"], "yes")], False),
+        ("control: op amp with integratedSwitches", "opa192-precision-opamp.json",
+         [(OPA_EL + ["integratedSwitches"], True)], True),
+        ("op amp integratedSwitches as a count", "opa192-precision-opamp.json",
+         [(OPA_EL + ["integratedSwitches"], 2)], False),
+        ("op amp railToRailInput as a string", "opa192-precision-opamp.json",
+         [(OPA_EL + ["railToRailInput"], "yes")], False),
+        ("control: buffer with rail-to-rail input and output", "opa192-precision-opamp.json",
+         _buffer(railToRailInput=True, railToRailOutput=False), True),
+        ("buffer railToRailOutput as a number", "opa192-precision-opamp.json", _buffer(railToRailOutput=1), False),
+        ("unknown key in the buffer electricals", "opa192-precision-opamp.json", _buffer(unknownKey=1), False),
+        ("control: ADC referenceVoltage with a tolerance", "ads1115-adc.json",
+         [(ADC_EL + ["referenceVoltage"], {"nominal": 2.048})], True),
+        ("ADC referenceVoltage as a bare number", "ads1115-adc.json", [(ADC_EL + ["referenceVoltage"], 2.048)], False),
     ]
 
 

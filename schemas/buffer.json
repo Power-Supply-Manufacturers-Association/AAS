@@ -125,6 +125,12 @@
                             "description": "Fixed gain, in V/V (for fixedGain parts, e.g. +2 video buffers).",
                             "type": "number"
                         },
+                        "railToRailInput": {
+                            "$ref": "./utils.json#/$defs/railToRailInput"
+                        },
+                        "railToRailOutput": {
+                            "$ref": "./utils.json#/$defs/railToRailOutput"
+                        },
                         "continuousOutputCurrent": {
                             "description": "Continuous output drive current, in A.",
                             "type": "number",

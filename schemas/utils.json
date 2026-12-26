@@ -422,6 +422,16 @@
                 "pseudoDifferential"
             ]
         },
+        "railToRailInput": {
+            "title": "railToRailInput",
+            "description": "True if the common-mode input range spans both rails.",
+            "type": "boolean"
+        },
+        "railToRailOutput": {
+            "title": "railToRailOutput",
+            "description": "True if the output swings to within tens of mV of both rails.",
+            "type": "boolean"
+        },
         "pinout": {
             "title": "pinout",
             "description": "Per-pin function map — one entry per package pin/ball. This is the deciding axis for IC interchangeability: same package does NOT imply same pinout (three mutually incompatible SOIC-8 single-op-amp pinouts exist: all-NC vs pin-8 disable vs pin-1/8 offset-trim). Built on the shared PEAS pin base (hoisted from AAS 2026-08 — pin/name/function/polarity and the function vocabulary now live in PEAS utils so all families share one comparable vocabulary); AAS extends each entry with outputStage, the analog-specific axis. Register-map compatibility is deliberately out of scope — it is not a parametric property.",

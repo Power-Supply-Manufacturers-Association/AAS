@@ -156,9 +156,8 @@
                     "$ref": "./utils.json#/$defs/referenceSource"
                 },
                 "referenceVoltage": {
-                    "description": "Reference voltage (internal or nominal external), in V.",
-                    "type": "number",
-                    "minimum": 0
+                    "description": "Reference voltage, internal or nominal external, in V (nominal = typical, minimum / maximum = guaranteed limits).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
                 },
                 "digitalInterface": {
                     "description": "Host data interface(s).",

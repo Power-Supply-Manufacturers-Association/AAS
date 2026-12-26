@@ -29,7 +29,7 @@
                     "effectiveResolution": 16,
                     "hasProgrammableGainAmplifier": true,
                     "referenceSource": "internal",
-                    "referenceVoltage": 2.048,
+                    "referenceVoltage": { "nominal": 2.048 },
                     "digitalInterface": [ "I2C" ],
                     "supply": {
                         "minimumSupplyVoltage": 2.0,

@@ -135,12 +135,10 @@
                             ]
                         },
                         "railToRailInput": {
-                            "description": "True if the common-mode input range spans both rails.",
-                            "type": "boolean"
+                            "$ref": "./utils.json#/$defs/railToRailInput"
                         },
                         "railToRailOutput": {
-                            "description": "True if the output swings to within tens of mV of both rails.",
-                            "type": "boolean"
+                            "$ref": "./utils.json#/$defs/railToRailOutput"
                         },
                         "unityGainStable": {
                             "description": "True if stable at unity gain. False parts state a minimum stable gain.",
@@ -153,6 +151,10 @@
                         },
                         "hasShutdown": {
                             "description": "True if the part has a shutdown / enable pin.",
+                            "type": "boolean"
+                        },
+                        "integratedSwitches": {
+                            "description": "True when the package contains analog signal-path switches around the amplifier, set by select pins (TI OPA3S328). Not a shutdown or output-disable pin, which is hasShutdown. False only when the datasheet shows none. Absent = not stated.",
                             "type": "boolean"
                         },
                         "feedbackTopology": {
