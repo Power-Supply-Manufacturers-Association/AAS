@@ -142,6 +142,12 @@ def negative_cases():
          [(OPA_DS + ["mechanical"], {"length": {"nominal": 0.005}, "case": "SOIC-8"})], True),
         ("unknown key in mechanical", "opa192-precision-opamp.json",
          [(OPA_DS + ["mechanical"], {"length": {"nominal": 0.005}, "unknownKey": 1})], False),
+        ("control: schemaVersion on a full document", "opa192-precision-opamp.json",
+         [(["schemaVersion"], "1.0.0")], True),
+        ("control: schemaVersion on a bare component", "opa192-precision-opamp.json",
+         [(["schemaVersion"], "1.0.0"), (["inputs"], DELETE), (["outputs"], DELETE)], True),
+        ("schemaVersion as a number", "opa192-precision-opamp.json", [(["schemaVersion"], 1)], False),
+        ("inputs without outputs", "opa192-precision-opamp.json", [(["outputs"], DELETE)], False),
         # comparator reference, op-amp switches, buffer rail-to-rail, converter reference with tolerance
         ("control: comparator with an integrated reference", "tlv3201-comparator.json",
          [(CMP_EL + ["integratedReference"], True),

@@ -10,9 +10,10 @@ A document is `{ inputs, <family>, outputs }`:
 
 - `inputs` — `inputs.json`: a required `designRequirements` seed plus optional `operatingPoints[]`.
 - `<family>` — **exactly one** of `operationalAmplifier`, `comparator`, `instrumentationAmplifier`, `differenceAmplifier`, `programmableGainAmplifier`, `buffer`, `sampleHold`, `analogSwitch`, `multiplexer`, `adc`, `dac`, `digitalPotentiometer`, `digitalIsolator`, `logicGate`, `currentSensor`, `multiplier`, `summer`, `integrator` (18 families). The field name is the discriminator.
+- `schemaVersion` — optional: the AAS release the document conforms to (PEAS type).
 - `outputs[]` — array of `outputs.json`; `outputs[i]` aligns positionally with `inputs.operatingPoints[i]`.
 
-`anyOf` allows either a **full document** (`inputs` + family + `outputs`) or a **bare component** (the family field alone, `maxProperties: 1`) — the latter is how a part record is stored in `TAS/data`.
+`anyOf` allows either a **full document** (`inputs` + family + `outputs`) or a **bare component** (the family field, with neither `inputs` nor `outputs`) — the latter is how a part record is stored in `TAS/data`.
 
 Every family file has the same outer shape (mirroring SAS `mosfet.json`):
 
