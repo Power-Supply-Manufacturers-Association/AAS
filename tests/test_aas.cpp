@@ -78,3 +78,38 @@ TEST_CASE("current sensor is not lowered and throws, never falls back", "[aas]")
     CHECK_THROWS_WITH(AAS::aas_to_cias(doc, PEAS::Fidelity(PEAS::Fidelity::Origin::REQUIREMENTS), "U6"),
                       ContainsSubstring("no supported block"));
 }
+
+// Alf ruling 256: a refusal is typed. An operational amplifier (TIDA-010075's U3, a TLV9001) has no lowering, and
+// the converter said so with a plain std::runtime_error, which a caller can only read by its text: Kirchhoff's
+// assembler let it through as a crash instead of a typed refusal. The reason enum and the analog function it met
+// are what a caller decides on.
+TEST_CASE("an analog function without a lowering is a typed AasConversionError", "[aas][typed]") {
+    const PEAS::Fidelity f(PEAS::Fidelity::Origin::REQUIREMENTS);
+    const json opamp = {{"analog", {{"operationalAmplifier",
+                            {{"manufacturerInfo", {{"name", "Texas Instruments"}, {"reference", "TLV9001"}}}}}}},
+                        {"inputs", {{"designRequirements", json::object()}}}};
+    try {
+        (void)AAS::aas_to_cias(opamp, f, "U3");
+        FAIL("an operational amplifier was lowered");
+    } catch (const AAS::AasConversionError& e) {
+        CHECK(e.reason() == AAS::AasConversionReason::UnsupportedAnalogFunction);
+        CHECK(e.kinds() == std::vector<std::string>{"operationalAmplifier"});
+        CHECK(std::string(e.what()).size() > 0);
+    }
+
+    // A supported function without its behavioral block, and a document with no function at all.
+    try {
+        (void)AAS::aas_to_cias(comparator_doc(false), f, "U1");
+        FAIL("a datasheet-only comparator was lowered");
+    } catch (const AAS::AasConversionError& e) {
+        CHECK(e.reason() == AAS::AasConversionReason::MissingBehavioralModel);
+        CHECK(e.kinds() == std::vector<std::string>{"comparator"});
+    }
+    try {
+        (void)AAS::aas_to_cias(json{{"analog", json::object()}}, f, "U7");
+        FAIL("an empty analog seed was lowered");
+    } catch (const AAS::AasConversionError& e) {
+        CHECK(e.reason() == AAS::AasConversionReason::NoAnalogFunction);
+        CHECK(e.kinds().empty());
+    }
+}

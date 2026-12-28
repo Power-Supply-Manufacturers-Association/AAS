@@ -18,7 +18,8 @@ json single_atom_leaf(const std::string& name, const std::string& kind, const js
     // A datasheet-only part (no behavioral model) cannot be lowered to an ideal block: silently
     // dropping the block used to let the CIAS realizer fabricate a 5 V comparator from nothing.
     if (!block.contains("behavioral") || !block.at("behavioral").is_object())
-        throw std::runtime_error("aas_to_cias: analog " + kind + " '" + name +
+        throw AasConversionError(AasConversionReason::MissingBehavioralModel, {kind},
+                                 "aas_to_cias: analog " + kind + " '" + name +
                                  "' has no behavioral block — a datasheet-only part cannot be "
                                  "realized as an ideal element");
     json atom;
@@ -52,7 +53,19 @@ json aas_to_cias(const json& peas, const PEAS::Fidelity& /*fidelity*/, const std
         return single_atom_leaf(name, "summer", a.at("summer"), {"inA", "inB", "out"});
     if (a.contains("integrator"))
         return single_atom_leaf(name, "integrator", a.at("integrator"), {"in", "out"});
-    throw std::runtime_error("aas_to_cias: analog document has no supported block "
+    // The function the document does carry: every object field but the AAS document's inputs / outputs.
+    std::vector<std::string> kinds;
+    std::string listed;
+    for (const auto& [key, value] : a.items())
+        if (value.is_object() && key != "inputs" && key != "outputs") {
+            kinds.push_back(key);
+            listed += (listed.empty() ? "" : ", ") + key;
+        }
+    if (kinds.empty())
+        throw AasConversionError(AasConversionReason::NoAnalogFunction, {},
+                                 "aas_to_cias: analog '" + name + "' names no analog function");
+    throw AasConversionError(AasConversionReason::UnsupportedAnalogFunction, kinds,
+                             "aas_to_cias: analog '" + name + "' (" + listed + ") has no supported block "
                              "(comparator / multiplier / integrator / summer)");
 }
 
