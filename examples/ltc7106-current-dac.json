@@ -1,0 +1,93 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "7-bit PMBus current DAC to trim a regulator's output voltage",
+            "deviceType": "dac",
+            "minimumChannels": 1,
+            "supplyVoltage": {
+                "minimum": 2.5,
+                "maximum": 5.5,
+                "unit": "V"
+            }
+        }
+    },
+    "dac": {
+        "manufacturerInfo": {
+            "name": "Analog Devices",
+            "reference": "LTC7106",
+            "description": "A 7-Bit Current DAC with PMBus Interface",
+            "datasheetUrl": "https://www.analog.com/media/en/technical-documentation/data-sheets/LTC7106.pdf",
+            "orderableCodes": [
+                {
+                    "code": "LTC7106IDDB#PBF"
+                },
+                {
+                    "code": "LTC7106IDDB#TRPBF"
+                }
+            ],
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "LTC7106IDDB#PBF",
+                    "series": "LTC7106",
+                    "package": "10-Lead (3mm × 2mm) Plastic DFN"
+                },
+                "electrical": {
+                    "resolution": 7,
+                    "numberOfChannels": 1,
+                    "architectureNotStated": true,
+                    "outputType": "current",
+                    "digitalInterface": [
+                        "I2C"
+                    ],
+                    "supply": {
+                        "minimumSupplyVoltage": 2.5,
+                        "maximumSupplyVoltage": 5.5,
+                        "quiescentCurrentPerChannel": 0.0007,
+                        "shutdownSupplyCurrent": 0.0008
+                    }
+                },
+                "thermal": {
+                    "storageTemperature": {
+                        "minimum": -65,
+                        "maximum": 150
+                    },
+                    "thermalResistanceJunctionAmbient": {
+                        "nominal": 55
+                    }
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Analog Devices datasheet LTC7106 Rev A",
+                        "sourceUrl": "https://www.analog.com/media/en/technical-documentation/data-sheets/LTC7106.pdf",
+                        "retrievedDate": "2026-12-13",
+                        "fields": [
+                            "part",
+                            "electrical.resolution",
+                            "electrical.numberOfChannels",
+                            "electrical.outputType",
+                            "electrical.digitalInterface",
+                            "electrical.supply",
+                            "thermal",
+                            "manufacturerInfo.orderableCodes"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-12-29"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Analog Devices datasheet LTC7106 Rev A",
+                        "sourceUrl": "https://www.analog.com/media/en/technical-documentation/data-sheets/LTC7106.pdf",
+                        "retrievedDate": "2026-12-13",
+                        "fields": [
+                            "electrical.architecture"
+                        ],
+                        "verification": "partNamed",
+                        "verificationDate": "2026-12-29"
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": []
+}

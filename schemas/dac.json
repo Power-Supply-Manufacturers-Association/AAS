@@ -83,6 +83,65 @@
             "required": [
                 "part",
                 "electrical"
+            ],
+            "allOf": [
+                {
+                    "$comment": "architectureNotStated is a claim about the maker's documents, so it needs evidence: a provenance entry, not retracted, that comes from the maker, lists electrical.architecture and records that the document was read. The schema can demand the evidence, not check that the claim is true. Same rule as CONAS ratingsNotPublished.",
+                    "if": {
+                        "required": [
+                            "electrical"
+                        ],
+                        "properties": {
+                            "electrical": {
+                                "required": [
+                                    "architectureNotStated"
+                                ]
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "provenance"
+                        ],
+                        "properties": {
+                            "provenance": {
+                                "contains": {
+                                    "properties": {
+                                        "source": {
+                                            "enum": [
+                                                "manufacturerDatasheet",
+                                                "manufacturerParametric",
+                                                "manufacturerDatabase"
+                                            ]
+                                        },
+                                        "fields": {
+                                            "contains": {
+                                                "enum": [
+                                                    "electrical.architecture",
+                                                    "datasheetInfo.electrical.architecture"
+                                                ]
+                                            }
+                                        },
+                                        "verification": {
+                                            "enum": [
+                                                "seriesConfirmed",
+                                                "partNamed",
+                                                "valuesReadFromSource"
+                                            ]
+                                        },
+                                        "retracted": {
+                                            "const": false
+                                        }
+                                    },
+                                    "required": [
+                                        "fields",
+                                        "verification"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
             ]
         },
         "electrical": {
@@ -102,7 +161,7 @@
                     "minimum": 1
                 },
                 "architecture": {
-                    "description": "Conversion architecture.",
+                    "description": "Conversion architecture, as the maker's documents name it. A part whose documents name none of these values carries architectureNotStated instead; exactly one of the two is present.",
                     "type": "string",
                     "enum": [
                         "stringDac",
@@ -112,6 +171,14 @@
                         "segmented",
                         "currentSteering"
                     ]
+                },
+                "architectureNotStated": {
+                    "description": "True when the maker's documents were read and name none of the architecture values. Never used for an architecture that was not looked for, and never guessed around: a sheet that prints R-2R, string or another listed word states an architecture. Needs a provenance entry from the maker's documents that lists electrical.architecture.",
+                    "$comment": "Only true is accepted. Written as not-false because quicktype, which generates the C++ types, stops on a boolean const.",
+                    "type": "boolean",
+                    "not": {
+                        "const": false
+                    }
                 },
                 "outputType": {
                     "description": "Output stage type.",
@@ -185,8 +252,19 @@
                 }
             },
             "required": [
-                "resolution",
-                "architecture"
+                "resolution"
+            ],
+            "oneOf": [
+                {
+                    "required": [
+                        "architecture"
+                    ]
+                },
+                {
+                    "required": [
+                        "architectureNotStated"
+                    ]
+                }
             ]
         }
     }

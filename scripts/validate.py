@@ -74,6 +74,10 @@ OPA_MI = ["operationalAmplifier", "manufacturerInfo"]
 OPA_DS = OPA_MI + ["datasheetInfo"]
 CMP_EL = ["comparator", "manufacturerInfo", "datasheetInfo", "electrical"]
 ADC_EL = ["adc", "manufacturerInfo", "datasheetInfo", "electrical"]
+DAC_MI = ["dac", "manufacturerInfo"]
+DAC_DS = DAC_MI + ["datasheetInfo"]
+DAC_EL = DAC_DS + ["electrical"]
+DAC_EV = DAC_DS + ["provenance", 1]  # the entry that lists electrical.architecture
 
 
 def _buffer(**electrical):
@@ -175,6 +179,41 @@ def negative_cases():
         ("control: ADC referenceVoltage with a tolerance", "ads1115-adc.json",
          [(ADC_EL + ["referenceVoltage"], {"nominal": 2.048})], True),
         ("ADC referenceVoltage as a bare number", "ads1115-adc.json", [(ADC_EL + ["referenceVoltage"], 2.048)], False),
+        # a DAC states its architecture or says, with evidence, that the maker's documents name none
+        ("control: DAC marked architectureNotStated, with evidence", "ltc7106-current-dac.json",
+         [], True),
+        ("control: DAC with an architecture and no marker needs no evidence", "ltc7106-current-dac.json",
+         [(DAC_EL + ["architectureNotStated"], DELETE), (DAC_EL + ["architecture"], "r2r"), (DAC_DS + ["provenance"], DELETE)], True),
+        ("control: DAC evidence spelled datasheetInfo.electrical.architecture", "ltc7106-current-dac.json",
+         [(DAC_EV + ["fields"], ["datasheetInfo.electrical.architecture"])], True),
+        ("control: DAC evidence explicitly not retracted", "ltc7106-current-dac.json",
+         [(DAC_EV + ["retracted"], False)], True),
+        ("control: empty DAC seed", "ltc7106-current-dac.json",
+         [(["dac"], {})], True),
+        ("DAC with neither architecture nor marker", "ltc7106-current-dac.json",
+         [(DAC_EL + ["architectureNotStated"], DELETE)], False),
+        ("DAC with both architecture and marker", "ltc7106-current-dac.json",
+         [(DAC_EL + ["architecture"], "r2r")], False),
+        ("DAC architectureNotStated false", "ltc7106-current-dac.json",
+         [(DAC_EL + ["architectureNotStated"], False)], False),
+        ("DAC architecture outside the enum", "ltc7106-current-dac.json",
+         [(DAC_EL + ["architectureNotStated"], DELETE), (DAC_EL + ["architecture"], "notStated")], False),
+        ("DAC with the marker but no resolution", "ltc7106-current-dac.json",
+         [(DAC_EL + ["resolution"], DELETE)], False),
+        ("DAC marker without provenance", "ltc7106-current-dac.json",
+         [(DAC_DS + ["provenance"], DELETE)], False),
+        ("DAC marker without its evidence entry", "ltc7106-current-dac.json",
+         [(DAC_EV, DELETE)], False),
+        ("DAC marker, evidence without fields", "ltc7106-current-dac.json",
+         [(DAC_EV + ["fields"], DELETE)], False),
+        ("DAC marker, evidence without a verification", "ltc7106-current-dac.json",
+         [(DAC_EV + ["verification"], DELETE)], False),
+        ("DAC marker, evidence notAttempted", "ltc7106-current-dac.json",
+         [(DAC_EV + ["verification"], "notAttempted")], False),
+        ("DAC marker, evidence from a distributor", "ltc7106-current-dac.json",
+         [(DAC_EV + ["source"], "distributor")], False),
+        ("DAC marker, evidence retracted", "ltc7106-current-dac.json",
+         [(DAC_EV + ["retracted"], True), (DAC_EV + ["retractionReason"], "superseded")], False),
     ]
 
 
