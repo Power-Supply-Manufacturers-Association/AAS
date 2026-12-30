@@ -297,7 +297,9 @@
                         "minimum": -40,
                         "maximum": 125
                     },
-                    "thermalResistanceJunctionAmbient": 371.0
+                    "thermalResistanceJunctionAmbient": {
+                        "nominal": 371.0
+                    }
                 },
                 "pinout": [
                     {
