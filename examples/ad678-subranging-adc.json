@@ -1,0 +1,90 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "12-bit sampling ADC on a parallel microprocessor bus",
+            "deviceType": "adc",
+            "minimumResolution": 12
+        }
+    },
+    "adc": {
+        "manufacturerInfo": {
+            "name": "Analog Devices",
+            "reference": "AD678KN",
+            "description": "12-Bit 200 kSPS Complete Sampling ADC",
+            "datasheetUrl": "https://www.analog.com/media/en/technical-documentation/data-sheets/AD678.pdf",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "AD678KN",
+                    "series": "AD678",
+                    "package": "28-Lead Plastic DIP"
+                },
+                "electrical": {
+                    "resolution": 12,
+                    "sampleRate": 200000,
+                    "architecture": "subranging",
+                    "integralNonlinearity": 1,
+                    "fullScaleRange": 10,
+                    "referenceSource": "internal",
+                    "referenceVoltage": {
+                        "minimum": 4.98,
+                        "maximum": 5.02
+                    },
+                    "digitalInterface": [
+                        "parallel"
+                    ],
+                    "supply": {
+                        "dualSupply": true
+                    },
+                    "digitalSupplyVoltage": 5
+                },
+                "thermal": {
+                    "operatingTemperature": {
+                        "minimum": 0,
+                        "maximum": 70
+                    },
+                    "storageTemperature": {
+                        "minimum": -65,
+                        "maximum": 150
+                    }
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Analog Devices datasheet AD678 Rev. C",
+                        "sourceUrl": "https://web.archive.org/web/20260211150236id_/https://www.analog.com/media/en/technical-documentation/data-sheets/AD678.pdf",
+                        "retrievedDate": "2026-12-29",
+                        "fields": [
+                            "part",
+                            "electrical.resolution",
+                            "electrical.sampleRate",
+                            "electrical.integralNonlinearity",
+                            "electrical.fullScaleRange",
+                            "electrical.referenceSource",
+                            "electrical.referenceVoltage",
+                            "electrical.digitalInterface",
+                            "electrical.supply",
+                            "electrical.digitalSupplyVoltage",
+                            "thermal",
+                            "manufacturerInfo.description"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-12-30"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Analog Devices datasheet AD678 Rev. C",
+                        "sourceUrl": "https://web.archive.org/web/20260211150236id_/https://www.analog.com/media/en/technical-documentation/data-sheets/AD678.pdf",
+                        "retrievedDate": "2026-12-29",
+                        "fields": [
+                            "electrical.architecture"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Page 1: 'The converter utilizes a recursive subranging algorithm which includes error correction and flash converter circuitry to achieve high speed and resolution.'"
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": []
+}

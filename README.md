@@ -19,7 +19,7 @@ AAS is the home for **domain-agnostic analog building blocks**:
 | `sampleHold` | LF398, AD783, AD9101 |
 | `analogSwitch` | ADG1419, TS5A23159, DG419 |
 | `multiplexer` | ADG706, CD74HC4051, MAX4051 |
-| `adc` | ADS1115, AD7124, ADS8688, AD9226 |
+| `adc` | ADS1115, AD7124, ADS8688, AD9226; AD678 (subranging) |
 | `dac` | AD5681, DAC8568, MCP4725, AD9744 |
 | `digitalPotentiometer` | AD5160, MCP41xx, TPL0401, DS1809 |
 | `digitalIsolator` | ISO7741, ADuM1401, Si8641, ISOW7741 (isoPower), ISO1042 (isolated CAN) |

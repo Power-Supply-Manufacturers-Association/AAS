@@ -102,7 +102,7 @@
                     "minimum": 0
                 },
                 "architecture": {
-                    "description": "Conversion architecture.",
+                    "description": "Conversion architecture. 'subranging' = a multi-step converter (also printed as two-step, half-flash or recursive subranging; ADI AD678 / AD779 'recursive subranging algorithm'): the input is held once, a coarse flash conversion resolves the upper bits, a DAC rebuilds that estimate, it is subtracted from the held input and the residue is converted in a second flash or again in the same one (recursive), usually with overlap bits for error correction. Not 'flash', which resolves every bit in one comparison step with no DAC and no residue: a part that only contains a flash sub-converter is not 'flash'. Not 'pipeline', a chain of stages each with its own sample-and-hold, working on several samples at once, so that a result appears a fixed number of clock cycles after its sample (pipeline delay): a subranging converter converts one sample at a time and delivers its result before the next conversion starts. Not 'SAR', which resolves one bit per step with a single comparator. Store the architecture the sheet names; do not infer 'subranging' from a block diagram.",
                     "type": "string",
                     "enum": [
                         "SAR",
@@ -110,7 +110,8 @@
                         "pipeline",
                         "flash",
                         "dualSlope",
-                        "folding"
+                        "folding",
+                        "subranging"
                     ]
                 },
                 "numberOfChannels": {

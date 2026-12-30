@@ -179,6 +179,16 @@ def negative_cases():
         ("control: ADC referenceVoltage with a tolerance", "ads1115-adc.json",
          [(ADC_EL + ["referenceVoltage"], {"nominal": 2.048})], True),
         ("ADC referenceVoltage as a bare number", "ads1115-adc.json", [(ADC_EL + ["referenceVoltage"], 2.048)], False),
+        # ADC architecture: subranging is a value of its own; the enum stays a closed list of fixed strings
+        ("control: ADC architecture subranging", "ad678-subranging-adc.json", [], True),
+        ("ADC architecture as the sheet's phrase (recursive subranging)", "ad678-subranging-adc.json",
+         [(ADC_EL + ["architecture"], "recursive subranging")], False),
+        ("ADC architecture in another case (Subranging)", "ad678-subranging-adc.json",
+         [(ADC_EL + ["architecture"], "Subranging")], False),
+        ("ADC architecture as an empty string", "ad678-subranging-adc.json",
+         [(ADC_EL + ["architecture"], "")], False),
+        ("ADC without an architecture", "ad678-subranging-adc.json",
+         [(ADC_EL + ["architecture"], DELETE)], False),
         # a DAC states its architecture or says, with evidence, that the maker's documents name none
         ("control: DAC marked architectureNotStated, with evidence", "ltc7106-current-dac.json",
          [], True),
