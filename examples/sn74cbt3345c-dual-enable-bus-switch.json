@@ -1,0 +1,184 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "8-bit bus switch with an active-high and an active-low enable",
+            "deviceType": "analogSwitch",
+            "minimumChannels": 8
+        }
+    },
+    "analogSwitch": {
+        "manufacturerInfo": {
+            "name": "Texas Instruments",
+            "reference": "SN74CBT3345C",
+            "description": "8-Bit FET Bus Switch, 5-V Bus Switch With -2-V Undershoot Protection",
+            "datasheetUrl": "https://www.ti.com/lit/ds/symlink/sn74cbt3345c.pdf",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "SN74CBT3345CPW",
+                    "package": "PW (TSSOP, 20)"
+                },
+                "electrical": {
+                    "onResistance": 12,
+                    "supply": {
+                        "minimumSupplyVoltage": 4,
+                        "maximumSupplyVoltage": 5.5
+                    },
+                    "switchConfiguration": "SPST-NC",
+                    "numberOfSwitches": 8,
+                    "enableCombination": "any"
+                },
+                "thermal": {
+                    "operatingTemperature": {
+                        "minimum": -40,
+                        "maximum": 85
+                    },
+                    "storageTemperature": {
+                        "minimum": -65,
+                        "maximum": 150
+                    },
+                    "thermalResistanceJunctionAmbient": {
+                        "nominal": 83
+                    }
+                },
+                "pinout": [
+                    {
+                        "pin": "1",
+                        "name": "OE",
+                        "function": "enable",
+                        "polarity": "activeHigh"
+                    },
+                    {
+                        "pin": "2",
+                        "name": "A1",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "3",
+                        "name": "A2",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "4",
+                        "name": "A3",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "5",
+                        "name": "A4",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "6",
+                        "name": "A5",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "7",
+                        "name": "A6",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "8",
+                        "name": "A7",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "9",
+                        "name": "A8",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "10",
+                        "name": "GND",
+                        "function": "ground"
+                    },
+                    {
+                        "pin": "11",
+                        "name": "B8",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "12",
+                        "name": "B7",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "13",
+                        "name": "B6",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "14",
+                        "name": "B5",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "15",
+                        "name": "B4",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "16",
+                        "name": "B3",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "17",
+                        "name": "B2",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "18",
+                        "name": "B1",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "19",
+                        "name": "OE",
+                        "function": "enable",
+                        "polarity": "activeLow"
+                    },
+                    {
+                        "pin": "20",
+                        "name": "VCC",
+                        "function": "supplyPositive"
+                    }
+                ],
+                "provenance": [
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Texas Instruments datasheet SN74CBT3345C, SCDS129A (September 2003, revised October 2003)",
+                        "sourceUrl": "https://www.ti.com/lit/ds/symlink/sn74cbt3345c.pdf",
+                        "retrievedDate": "2026-12-30",
+                        "fields": [
+                            "part",
+                            "electrical.onResistance",
+                            "electrical.supply",
+                            "electrical.numberOfSwitches",
+                            "thermal",
+                            "manufacturerInfo.description"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "On-resistance: electrical characteristics (page 4), largest printed maximum, 12 ohm at VCC = 4 V, VI = 2.4 V, IO = -15 mA. Supply 4 V to 5.5 V and free-air temperature -40 to 85 degC: recommended operating conditions (page 3). Storage temperature and junction-to-ambient thermal impedance of the PW package (83 degC/W, JESD 51-7): absolute maximum ratings (page 3). Eight switches: 'organized as an 8-bit bus switch' (page 1). Orderable code and package: ordering information (page 2), TSSOP - PW, tube."
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Texas Instruments datasheet SN74CBT3345C, SCDS129A (September 2003, revised October 2003)",
+                        "sourceUrl": "https://www.ti.com/lit/ds/symlink/sn74cbt3345c.pdf",
+                        "retrievedDate": "2026-12-30",
+                        "fields": [
+                            "electrical.switchConfiguration",
+                            "electrical.enableCombination",
+                            "pinout"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Function table (page 2), inputs OE and OE-bar: 'H, X: A port = B port'; 'X, L: A port = B port'; 'L, H: Disconnect'. Logic diagram, positive logic (page 2): pin 1 OE and pin 19 OE-bar (inverted) into one OR gate that drives all eight switches. Page 1: 'When OE is high or OE-bar is low, the bus switch is ON'. Pin numbers and names: pin drawing (page 1), the same for the DB, DBQ, DGV, DW, PW and RGY packages; pin 19 is printed with an overbar."
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": []
+}

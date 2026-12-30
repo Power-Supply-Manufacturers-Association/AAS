@@ -89,7 +89,7 @@ The continuous fields are declared inside an `if`/`then`, so on a discrete PGA t
 
 Like the comparator, `sampleHold` also carries an optional ideal **`behavioral`** block (valid without `manufacturerInfo`, per PEAS-RFC 0001): `mode` (req: `trackWhileActive` = transparent while the trigger is active, holds otherwise / `sampleOnEdge` = captures on the active edge only), `threshold` (req, V on the trigger input), `polarity` (req: activeHigh/activeLow). A backend realises it as switch + hold capacitor + unity buffer (LTspice) or the XSPICE sample idiom (ngspice). See `examples/ideal-samplehold-behavioral.json`.
 
-**analogSwitch** = `switchCore` + `switchConfiguration` (req: SPST-NO/SPST-NC/SPDT/DPST/DPDT/SP3T/SP4T/DP3T/DP4T/4PST/SPST-NO-NC; see below), `numberOfSwitches`, `totalHarmonicDistortion` (dB).
+**analogSwitch** = `switchCore` + `switchConfiguration` (req: SPST-NO/SPST-NC/SPDT/DPST/DPDT/SP3T/SP4T/DP3T/DP4T/4PST/SPST-NO-NC; see below), `numberOfSwitches`, `enableCombination` (any/all; see below), `totalHarmonicDistortion` (dB).
 
 `switchConfiguration` of a single-pole, single-throw part is read from the datasheet truth table, by the state of each switch with its control input at logic LOW:
 
@@ -98,6 +98,23 @@ Like the comparator, `sampleHold` also carries an optional ideal **`behavioral`*
 - `SPST-NO-NC`: the package holds switches of both kinds. TMUX1123 (two switches): "SEL1 = 0: Channel 1 OFF", "SEL2 = 0: Channel 2 ON"; its sheet prints the control logic as "Mixed". The TMUX1113 / TMUX5413 / TMUX6113 / TMUX6213 / TMUX7213 / TMUX7413F / TMUX8213 quads hold two of each. See `examples/tmux1123-mixed-spst-analog-switch.json`.
 - The value describes the switches, not the control inputs. A part whose switches all behave alike is never `SPST-NO-NC`, however many enable inputs it has (SN74CB3Q3345: one bank of eight switches behind an OR of an active-high and an active-low enable; all eight open and close together).
 - With `SPST-NO-NC`, `numberOfSwitches` is the total of both kinds; no second count is stored. Which channel is which is stated per control pin in `pinout[].polarity` (`activeHigh` = that channel is open at control low), which is also what decides a drop-in: TMUX6213 and TMUX8213 are both two-and-two, with the opposite channels closed at control low.
+
+`enableCombination` is for a part with two or more enable inputs that all act on all of its switches, and it says how they act together. Nothing about the pins is repeated in it: the enable inputs are the `pinout` entries with `function: enable`, and the active level of each is its `polarity`.
+
+- `any`: the switches conduct when at least one enable input is asserted (at its active level). SN74CBT3345C and SN74CB3Q3345: "When OE is high or OE-bar is low, the bus switch is ON".
+- `all`: the switches conduct only when every enable input is asserted.
+- A part with one enable input, or with one enable per switch or per bank (SN74CB3Q3125: four switches, four enables), does not carry the field.
+- When the field is stated, the schema requires: a `pinout`; at least two entries with `function: enable`; a `polarity` on each of them; no entry with another control role (`disable`, `shutdown`, `logicInput`, `address`, `chipSelect`, `modeSelect`); and a `switchConfiguration` of `SPST-NO` or `SPST-NC`.
+- The schema also fixes which of the two, by the state with every enable input at logic LOW:
+
+| `enableCombination` | enable polarities | every enable low | `switchConfiguration` |
+|---|---|---|---|
+| `any` | at least one `activeLow` | closed | `SPST-NC` |
+| `any` | all `activeHigh` | open | `SPST-NO` |
+| `all` | all `activeLow` | closed | `SPST-NC` |
+| `all` | at least one `activeHigh` | open | `SPST-NO` |
+
+  SN74CBT3345C (OE `activeHigh` on pin 1, OE-bar `activeLow` on pin 19, `any`) is therefore `SPST-NC`: its function table prints "X, L: A port = B port". The three typed values carry the whole function table; a record that states them inconsistently does not validate. See `examples/sn74cbt3345c-dual-enable-bus-switch.json`.
 
 **multiplexer** = `switchCore` + `multiplexerConfiguration` (req, e.g. "8:1"), `numberOfChannels`, `signalConfiguration` (`inputType`), `breakBeforeMakeTime`, `transitionTime`.
 

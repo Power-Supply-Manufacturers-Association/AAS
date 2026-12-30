@@ -17,7 +17,7 @@ AAS is the home for **domain-agnostic analog building blocks**:
 | `programmableGainAmplifier` | PGA280, MCP6S26, AD8253; LMH6504 (continuous VGA) |
 | `buffer` | BUF634, LMH6321 (line driver), AD8075 (video) |
 | `sampleHold` | LF398, AD783, AD9101 |
-| `analogSwitch` | ADG1419, TS5A23159, DG419; TMUX1123 (normally-open and normally-closed channels in one package) |
+| `analogSwitch` | ADG1419, TS5A23159, DG419; TMUX1123 (normally-open and normally-closed channels in one package); SN74CBT3345C (two enable inputs of opposite polarity, either one closes the switches) |
 | `multiplexer` | ADG706, CD74HC4051, MAX4051 |
 | `adc` | ADS1115, AD7124, ADS8688, AD9226; AD678 (subranging) |
 | `dac` | AD5681, DAC8568, MCP4725, AD9744 |

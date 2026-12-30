@@ -75,6 +75,13 @@ OPA_DS = OPA_MI + ["datasheetInfo"]
 CMP_EL = ["comparator", "manufacturerInfo", "datasheetInfo", "electrical"]
 ADC_EL = ["adc", "manufacturerInfo", "datasheetInfo", "electrical"]
 SW_EL = ["analogSwitch", "manufacturerInfo", "datasheetInfo", "electrical"]
+SW_DS = ["analogSwitch", "manufacturerInfo", "datasheetInfo"]
+SW_CFG = SW_EL + ["switchConfiguration"]
+SW_COMB = SW_EL + ["enableCombination"]
+SW_PINS = SW_DS + ["pinout"]
+SW_OE = SW_PINS + [0]       # dual-enable example, pin 1: OE, enable, activeHigh
+SW_OE_BAR = SW_PINS + [18]  # dual-enable example, pin 19: OE-bar, enable, activeLow
+DUAL = "sn74cbt3345c-dual-enable-bus-switch.json"
 DAC_MI = ["dac", "manufacturerInfo"]
 DAC_DS = DAC_MI + ["datasheetInfo"]
 DAC_EL = DAC_DS + ["electrical"]
@@ -224,6 +231,45 @@ def negative_cases():
          [(SW_EL + ["switchConfiguration"], "spst-no-nc")], False),
         ("analog switch without a configuration", "tmux1123-mixed-spst-analog-switch.json",
          [(SW_EL + ["switchConfiguration"], DELETE)], False),
+        # analog switch with two or more enable inputs for all its switches: enableCombination says whether any or
+        # all of them must be asserted. The enable inputs and their active levels are the pinout entries with function
+        # 'enable' and their polarity; the schema allows only the switchConfiguration that follows from the three
+        # (state with every enable input low). SN74CBT3345C: OE activeHigh, OE-bar activeLow, any, closed at both low.
+        ("control: dual-enable bus switch, any, one activeLow enable, SPST-NC", DUAL, [], True),
+        ("control: any, both enables activeHigh, SPST-NO", DUAL,
+         [(SW_OE_BAR + ["polarity"], "activeHigh"), (SW_CFG, "SPST-NO")], True),
+        ("control: all, one activeHigh and one activeLow enable, SPST-NO", DUAL,
+         [(SW_COMB, "all"), (SW_CFG, "SPST-NO")], True),
+        ("control: all, both enables activeLow, SPST-NC", DUAL,
+         [(SW_COMB, "all"), (SW_OE + ["polarity"], "activeLow")], True),
+        ("control: dual-enable bus switch without enableCombination (the field is optional; nothing is tied)", DUAL,
+         [(SW_COMB, DELETE), (SW_CFG, "SPST-NO")], True),
+        ("any with one activeLow enable stored as SPST-NO (closed at both low)", DUAL,
+         [(SW_CFG, "SPST-NO")], False),
+        ("any with both enables activeHigh stored as SPST-NC (open at both low)", DUAL,
+         [(SW_OE_BAR + ["polarity"], "activeHigh")], False),
+        ("all with one activeHigh enable stored as SPST-NC (open at both low)", DUAL,
+         [(SW_COMB, "all")], False),
+        ("all with both enables activeLow stored as SPST-NO (closed at both low)", DUAL,
+         [(SW_COMB, "all"), (SW_OE + ["polarity"], "activeLow"), (SW_CFG, "SPST-NO")], False),
+        # (stored with SPST-NO, so that only the closed list of values can refuse these three)
+        ("enableCombination value outside the list (or)", DUAL, [(SW_COMB, "or"), (SW_CFG, "SPST-NO")], False),
+        ("enableCombination in another case (ANY)", DUAL, [(SW_COMB, "ANY"), (SW_CFG, "SPST-NO")], False),
+        ("enableCombination as free text", DUAL,
+         [(SW_COMB, "OE high or OE-bar low"), (SW_CFG, "SPST-NO")], False),
+        ("enableCombination without a pinout", DUAL, [(SW_PINS, DELETE)], False),
+        ("enableCombination with a single enable input", DUAL,
+         [(SW_OE, {"pin": "1", "name": "NC", "function": "noConnect"})], False),
+        ("enableCombination with an enable input that has no polarity", DUAL,
+         [(SW_OE + ["polarity"], DELETE)], False),
+        ("enableCombination with another control input in the pinout (logicInput)", DUAL,
+         [(SW_PINS + [1], {"pin": "2", "name": "SEL", "function": "logicInput"})], False),
+        ("enableCombination with a disable input in the pinout", DUAL,
+         [(SW_PINS + [1], {"pin": "2", "name": "DIS", "function": "disable", "polarity": "activeHigh"})], False),
+        ("enableCombination on switches of both kinds (SPST-NO-NC)", DUAL, [(SW_CFG, "SPST-NO-NC")], False),
+        ("enableCombination on a switch that is not single-throw (SPDT)", DUAL, [(SW_CFG, "SPDT")], False),
+        ("enableCombination on a part whose control inputs are selects, not enables",
+         "tmux1123-mixed-spst-analog-switch.json", [(SW_COMB, "any")], False),
         # a DAC states its architecture or says, with evidence, that the maker's documents name none
         ("control: DAC marked architectureNotStated, with evidence", "ltc7106-current-dac.json",
          [], True),

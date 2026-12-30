@@ -83,6 +83,163 @@
             "required": [
                 "part",
                 "electrical"
+            ],
+            "$comment": "The if / then below is the whole rule set of electrical.enableCombination. Scope: it is stated only with a pinout that has at least two enable entries, each with its polarity, and no entry with another control role; the switches are then single-pole single-throw and all alike. Agreement: with every enable input at logic LOW the switches are closed when the combination is 'any' and at least one enable is activeLow, or 'all' and no enable is activeHigh; then switchConfiguration is SPST-NC, otherwise SPST-NO.",
+            "if": {
+                "properties": {
+                    "electrical": {
+                        "required": [
+                            "enableCombination"
+                        ]
+                    }
+                },
+                "required": [
+                    "electrical"
+                ]
+            },
+            "then": {
+                "required": [
+                    "pinout"
+                ],
+                "properties": {
+                    "pinout": {
+                        "contains": {
+                            "$ref": "#/$defs/enablePin"
+                        },
+                        "minContains": 2,
+                        "items": {
+                            "allOf": [
+                                {
+                                    "if": {
+                                        "$ref": "#/$defs/enablePin"
+                                    },
+                                    "then": {
+                                        "required": [
+                                            "polarity"
+                                        ]
+                                    }
+                                },
+                                {
+                                    "properties": {
+                                        "function": {
+                                            "not": {
+                                                "enum": [
+                                                    "disable",
+                                                    "shutdown",
+                                                    "logicInput",
+                                                    "address",
+                                                    "chipSelect",
+                                                    "modeSelect"
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "if": {
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "electrical": {
+                                    "properties": {
+                                        "enableCombination": {
+                                            "const": "any"
+                                        }
+                                    }
+                                },
+                                "pinout": {
+                                    "contains": {
+                                        "$ref": "#/$defs/enablePinActiveLow"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "electrical": {
+                                    "properties": {
+                                        "enableCombination": {
+                                            "const": "all"
+                                        }
+                                    }
+                                },
+                                "pinout": {
+                                    "not": {
+                                        "contains": {
+                                            "$ref": "#/$defs/enablePinActiveHigh"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                },
+                "then": {
+                    "properties": {
+                        "electrical": {
+                            "properties": {
+                                "switchConfiguration": {
+                                    "const": "SPST-NC"
+                                }
+                            }
+                        }
+                    }
+                },
+                "else": {
+                    "properties": {
+                        "electrical": {
+                            "properties": {
+                                "switchConfiguration": {
+                                    "const": "SPST-NO"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "enablePin": {
+            "$comment": "Test, not a data type: matches a pinout entry that is an enable input. Used only inside the if / contains tests of datasheetInfo.",
+            "properties": {
+                "function": {
+                    "const": "enable"
+                }
+            },
+            "required": [
+                "function"
+            ]
+        },
+        "enablePinActiveLow": {
+            "$comment": "Test, not a data type: an enable input that is asserted at logic LOW.",
+            "properties": {
+                "function": {
+                    "const": "enable"
+                },
+                "polarity": {
+                    "const": "activeLow"
+                }
+            },
+            "required": [
+                "function",
+                "polarity"
+            ]
+        },
+        "enablePinActiveHigh": {
+            "$comment": "Test, not a data type: an enable input that is asserted at logic HIGH.",
+            "properties": {
+                "function": {
+                    "const": "enable"
+                },
+                "polarity": {
+                    "const": "activeHigh"
+                }
+            },
+            "required": [
+                "function",
+                "polarity"
             ]
         },
         "electrical": {
@@ -96,7 +253,7 @@
                     "type": "object",
                     "properties": {
                         "switchConfiguration": {
-                            "description": "Pole/throw configuration of the switches in the package. For single-pole, single-throw switches the value also states what each switch does with its control input at logic LOW, read from the datasheet truth table: SPST-NO = open at control low (normally open), SPST-NC = closed at control low (normally closed), SPST-NO-NC = the package holds switches of both kinds (TMUX1123: channel 1 open and channel 2 closed at control low; the TMUXxx13 quads: two of each). SPST-NO-NC describes the switches, not the control inputs: a part whose switches all behave alike is never SPST-NO-NC, however many enable inputs it has. With SPST-NO-NC, numberOfSwitches is the total of both kinds, and which channel is which is stated per control pin in pinout[].polarity (activeHigh = that channel is open at control low).",
+                            "description": "Pole/throw configuration of the switches in the package. For single-pole, single-throw switches the value also states what each switch does with its control input at logic LOW, read from the datasheet truth table: SPST-NO = open at control low (normally open), SPST-NC = closed at control low (normally closed), SPST-NO-NC = the package holds switches of both kinds (TMUX1123: channel 1 open and channel 2 closed at control low; the TMUXxx13 quads: two of each). SPST-NO-NC describes the switches, not the control inputs: a part whose switches all behave alike is never SPST-NO-NC, however many enable inputs it has. For a part that states enableCombination, 'control low' is every enable input at logic LOW, and the schema allows only the value that follows from enableCombination and the enable pins' polarity (SN74CBT3345C: 'any' with one activeLow enable, closed with both low, SPST-NC). With SPST-NO-NC, numberOfSwitches is the total of both kinds, and which channel is which is stated per control pin in pinout[].polarity (activeHigh = that channel is open at control low).",
                             "type": "string",
                             "enum": [
                                 "SPST-NO",
@@ -116,6 +273,15 @@
                             "description": "Independent switches in the package.",
                             "type": "integer",
                             "minimum": 1
+                        },
+                        "enableCombination": {
+                            "title": "enableCombination",
+                            "description": "How the enable inputs of the part act together on its switches, for a part that has two or more of them. The enable inputs are the pinout entries with function 'enable'; the active level of each is its pinout[].polarity, and an enable input is asserted when it is at that level. any = the switches conduct when at least one enable input is asserted (SN74CBT3345C and SN74CB3Q3345: 'When OE is high or OE-bar is low, the bus switch is ON'). all = the switches conduct only when every enable input is asserted. Stated only for a part whose every enable input acts on every switch and whose switches have no other control input: a part with one enable input, or with one enable per switch or per bank, does not carry this field. When it is stated the schema requires (see the rules in datasheetInfo) a pinout with at least two enable entries, a polarity on each of them, no pinout entry with another control role, and the one switchConfiguration that agrees with it.",
+                            "type": "string",
+                            "enum": [
+                                "any",
+                                "all"
+                            ]
                         },
                         "totalHarmonicDistortion": {
                             "description": "On-path THD at a stated signal, in dB.",
