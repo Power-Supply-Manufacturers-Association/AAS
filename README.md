@@ -21,6 +21,7 @@ AAS is the home for **domain-agnostic analog building blocks**:
 | `multiplexer` | ADG706, CD74HC4051, MAX4051 |
 | `adc` | ADS1115, AD7124, ADS8688, AD9226; AD678 (subranging) |
 | `dac` | AD5681, DAC8568, MCP4725, AD9744 |
+| `analogInputOutput` | AD7569 / AD7669 (analog I/O system), AD5590 (analog I/O port), AD7294 (monitor and control): an ADC and DACs in one package |
 | `digitalPotentiometer` | AD5160, MCP41xx, TPL0401, DS1809 |
 | `digitalIsolator` | ISO7741, ADuM1401, Si8641, ISOW7741 (isoPower), ISO1042 (isolated CAN) |
 | `logicGate` | SN74LVC1G17 (Schmitt buffer), SN74AHC1G04, 74HC00, SN74LVC1T45 (level shifter) |
@@ -41,7 +42,7 @@ The boundary test: if the part's reason-for-being is *controlling or sensing a p
 ```
 AAS document
   inputs       designRequirements seed (+ optional operatingPoints)
-  <family>     exactly one of the 18 families (the table above plus the ideal behavioural blocks `multiplier`, `summer`, `integrator`) (the field name is the discriminator)
+  <family>     exactly one of the 19 families (the table above plus the ideal behavioural blocks `multiplier`, `summer`, `integrator`) (the field name is the discriminator)
   outputs[]    per-operating-point results (powerDissipation, thermal, selection)
 ```
 

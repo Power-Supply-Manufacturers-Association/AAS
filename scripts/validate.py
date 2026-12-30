@@ -79,6 +79,14 @@ DAC_MI = ["dac", "manufacturerInfo"]
 DAC_DS = DAC_MI + ["datasheetInfo"]
 DAC_EL = DAC_DS + ["electrical"]
 DAC_EV = DAC_DS + ["provenance", 1]  # the entry that lists electrical.architecture
+AIO = ["analogInputOutput"]
+AIO_EL = AIO + ["manufacturerInfo", "datasheetInfo", "electrical"]
+AIO_ADC = AIO_EL + ["adc"]
+AIO_DAC = AIO_EL + ["dac"]
+AIO_FILE = "ad7569-analog-io.json"
+# the six blocks an analog I/O part may carry once at part level or per converter, never both
+AIO_SHARED = {"referenceSource": "internal", "referenceVoltage": {"nominal": 2.5}, "digitalInterface": ["SPI"],
+              "supply": {"minimumSupplyVoltage": 4.5}, "digitalSupplyVoltage": 5, "powerConsumption": 0.07}
 
 
 def _buffer(**electrical):
@@ -86,6 +94,21 @@ def _buffer(**electrical):
     return [(["operationalAmplifier"], DELETE), (["inputs", "designRequirements"], {"deviceType": "buffer"}),
             (["buffer"], {"manufacturerInfo": {"name": "Texas Instruments", "datasheetInfo": {
                 "part": {"partNumber": "BUF634A"}, "electrical": electrical}}})]
+
+
+def _aio_one_home():
+    """A shared block at part level and again in a half: 6 keys x 2 halves, each must be rejected."""
+    return [(f"analog I/O {key} at part level and again in the {name} half", AIO_FILE,
+             [(AIO_EL + [key], value), (half + [key], value)], False)
+            for key, value in AIO_SHARED.items() for name, half in (("ADC", AIO_ADC), ("DAC", AIO_DAC))]
+
+
+def _aio_per_converter():
+    """Mutations that move every shared block of the example out of part level into both halves."""
+    muts = [(AIO_EL + [key], DELETE) for key in ("referenceSource", "referenceVoltage", "digitalInterface", "supply")]
+    for half in (AIO_ADC, AIO_DAC):
+        muts += [(half + [key], value) for key, value in AIO_SHARED.items()]
+    return muts
 
 
 def negative_cases():
@@ -236,7 +259,45 @@ def negative_cases():
          [(DAC_EV + ["source"], "distributor")], False),
         ("DAC marker, evidence retracted", "ltc7106-current-dac.json",
          [(DAC_EV + ["retracted"], True), (DAC_EV + ["retractionReason"], "superseded")], False),
-    ]
+        # analog I/O: an ADC half and a DAC half, each its own family's electrical block; shared blocks have one home
+        ("control: unmodified analog I/O example", AIO_FILE, [], True),
+        ("control: empty analog I/O seed", AIO_FILE, [(AIO, {})], True),
+        ("control: analog I/O as a bare component", AIO_FILE, [(["inputs"], DELETE), (["outputs"], DELETE)], True),
+        ("control: analog I/O with every shared block per converter, none at part level (AD5590 layout)",
+         AIO_FILE, _aio_per_converter(), True),
+        ("control: analog I/O with per-converter references under a part-level interface and supply, 9 inputs and "
+         "4 DACs (AD7294 layout)", AIO_FILE,
+         [(AIO_EL + ["referenceSource"], DELETE), (AIO_EL + ["referenceVoltage"], DELETE),
+          (AIO_ADC + ["referenceSource"], "internal"), (AIO_ADC + ["referenceVoltage"], {"minimum": 2.49, "maximum": 2.51}),
+          (AIO_DAC + ["referenceSource"], "internal"),
+          (AIO_DAC + ["referenceVoltage"], {"minimum": 2.49, "nominal": 2.5, "maximum": 2.51}),
+          (AIO_ADC + ["numberOfChannels"], 9), (AIO_DAC + ["numberOfChannels"], 4),
+          (AIO_EL + ["digitalInterface"], ["I2C"])], True),
+        ("analog I/O without the ADC half", AIO_FILE, [(AIO_ADC, DELETE)], False),
+        ("analog I/O without the DAC half", AIO_FILE, [(AIO_DAC, DELETE)], False),
+        ("analog I/O ADC half without an architecture", AIO_FILE, [(AIO_ADC + ["architecture"], DELETE)], False),
+        ("analog I/O ADC half without a resolution", AIO_FILE, [(AIO_ADC + ["resolution"], DELETE)], False),
+        ("analog I/O ADC architecture outside the adc list", AIO_FILE, [(AIO_ADC + ["architecture"], "sar")], False),
+        ("analog I/O DAC half without a resolution", AIO_FILE, [(AIO_DAC + ["resolution"], DELETE)], False),
+        ("analog I/O DAC half without an architecture", AIO_FILE, [(AIO_DAC + ["architecture"], DELETE)], False),
+        ("analog I/O DAC half with architectureNotStated in place of an architecture", AIO_FILE,
+         [(AIO_DAC + ["architecture"], DELETE), (AIO_DAC + ["architectureNotStated"], True)], False),
+        ("analog I/O DAC half with both architecture and marker", AIO_FILE,
+         [(AIO_DAC + ["architectureNotStated"], True)], False),
+        ("analog I/O DAC architecture outside the dac list", AIO_FILE, [(AIO_DAC + ["architecture"], "SAR")], False),
+        ("unknown key in the analog I/O ADC half", AIO_FILE, [(AIO_ADC + ["unknownKey"], 1)], False),
+        ("unknown key in the analog I/O DAC half", AIO_FILE, [(AIO_DAC + ["unknownKey"], 1)], False),
+        ("unknown key in the analog I/O part-level electricals", AIO_FILE, [(AIO_EL + ["unknownKey"], 1)], False),
+        ("DAC-only key (settlingTime) at analog I/O part level", AIO_FILE, [(AIO_EL + ["settlingTime"], 2e-6)], False),
+        ("ADC-only key (sampleRate) in the analog I/O DAC half", AIO_FILE, [(AIO_DAC + ["sampleRate"], 400000)], False),
+        ("DAC-only key (guaranteedMonotonic) in the analog I/O ADC half", AIO_FILE,
+         [(AIO_ADC + ["guaranteedMonotonic"], True)], False),
+        ("analog I/O part-level referenceVoltage as a bare number", AIO_FILE,
+         [(AIO_EL + ["referenceVoltage"], 1.25)], False),
+        ("analog I/O document that also carries an adc family", AIO_FILE, [(["adc"], {})], False),
+        ("designRequirements deviceType analogIo (not the family name)", AIO_FILE,
+         [(["inputs", "designRequirements", "deviceType"], "analogIo")], False),
+    ] + _aio_one_home()
 
 
 def main():

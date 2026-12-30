@@ -1,0 +1,118 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "8-bit analog I/O port on a parallel microprocessor bus",
+            "deviceType": "analogInputOutput",
+            "minimumResolution": 8
+        }
+    },
+    "analogInputOutput": {
+        "manufacturerInfo": {
+            "name": "Analog Devices",
+            "reference": "AD7569JN",
+            "description": "LC2MOS Complete, 8-Bit Analog I/O Systems",
+            "datasheetUrl": "https://www.analog.com/media/en/technical-documentation/data-sheets/AD7569_7669.pdf",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "AD7569JN",
+                    "series": "AD7569",
+                    "package": "24-Pin Plastic (N-24)"
+                },
+                "electrical": {
+                    "adc": {
+                        "resolution": 8,
+                        "architecture": "SAR",
+                        "sampleRate": 400000,
+                        "integralNonlinearity": 1,
+                        "differentialNonlinearity": 1,
+                        "dynamics": {
+                            "signalToNoiseRatio": 44,
+                            "measurementFrequency": 100000
+                        }
+                    },
+                    "dac": {
+                        "resolution": 8,
+                        "numberOfChannels": 1,
+                        "architecture": "r2r",
+                        "outputType": "voltageBuffered",
+                        "integralNonlinearity": 1,
+                        "differentialNonlinearity": 1,
+                        "guaranteedMonotonic": true,
+                        "dynamics": {
+                            "signalToNoiseRatio": 44,
+                            "measurementFrequency": 20000
+                        }
+                    },
+                    "referenceSource": "internal",
+                    "referenceVoltage": {
+                        "nominal": 1.25
+                    },
+                    "digitalInterface": [
+                        "parallel"
+                    ],
+                    "supply": {
+                        "minimumSupplyVoltage": 4.75,
+                        "dualSupply": true
+                    }
+                },
+                "thermal": {
+                    "operatingTemperature": {
+                        "minimum": 0,
+                        "maximum": 70
+                    },
+                    "storageTemperature": {
+                        "minimum": -65,
+                        "maximum": 150
+                    },
+                    "maximumPowerDissipation": 0.45
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Analog Devices datasheet AD7569/AD7669 Rev. B",
+                        "sourceUrl": "https://www.analog.com/media/en/technical-documentation/data-sheets/AD7569_7669.pdf",
+                        "retrievedDate": "2025-03-20",
+                        "fields": [
+                            "datasheetInfo.part",
+                            "datasheetInfo.electrical.adc.resolution",
+                            "datasheetInfo.electrical.adc.sampleRate",
+                            "datasheetInfo.electrical.adc.integralNonlinearity",
+                            "datasheetInfo.electrical.adc.differentialNonlinearity",
+                            "datasheetInfo.electrical.adc.dynamics",
+                            "datasheetInfo.electrical.dac.resolution",
+                            "datasheetInfo.electrical.dac.numberOfChannels",
+                            "datasheetInfo.electrical.dac.outputType",
+                            "datasheetInfo.electrical.dac.integralNonlinearity",
+                            "datasheetInfo.electrical.dac.differentialNonlinearity",
+                            "datasheetInfo.electrical.dac.guaranteedMonotonic",
+                            "datasheetInfo.electrical.dac.dynamics",
+                            "datasheetInfo.electrical.referenceSource",
+                            "datasheetInfo.electrical.referenceVoltage",
+                            "datasheetInfo.electrical.digitalInterface",
+                            "datasheetInfo.electrical.supply",
+                            "datasheetInfo.thermal",
+                            "manufacturerInfo.description"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "J version column. Relative accuracy and differential nonlinearity +/-1 LSB max, both converters; SNR 44 dB min (ADC: 100 kHz input, DAC: 20 kHz output, 400 kHz sampling); V_DD 4.75 V min for specified performance with V_SS = 0 V; 450 mW any package to +75 C. Read from the Internet Archive capture of 2025-03-20 of the maker's PDF (archived copy): https://web.archive.org/web/20250320181715id_/https://www.analog.com/media/en/technical-documentation/data-sheets/AD7569_7669.pdf"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Analog Devices datasheet AD7569/AD7669 Rev. B, pages 1 and 9",
+                        "sourceUrl": "https://www.analog.com/media/en/technical-documentation/data-sheets/AD7569_7669.pdf",
+                        "retrievedDate": "2025-03-20",
+                        "fields": [
+                            "datasheetInfo.electrical.adc.architecture",
+                            "datasheetInfo.electrical.dac.architecture"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Page 1 prints \"a high speed successive approximation ADC with 2 us conversion time\"; page 9 prints \"an 8-bit, voltage-mode, D/A converter that uses eight equally weighted current sources switched into an R-2R ladder network\". Read from the Internet Archive capture of 2025-03-20 of the maker's PDF (archived copy): https://web.archive.org/web/20250320181715id_/https://www.analog.com/media/en/technical-documentation/data-sheets/AD7569_7669.pdf"
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": []
+}

@@ -1,0 +1,262 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://psma.com/aas/analogInputOutput.json",
+    "title": "analogInputOutput",
+    "description": "Analog I/O component data: one package that holds BOTH an analog-to-digital converter and one or more digital-to-analog converters, printed by the maker as one part with an ADC specification table and a DAC specification table (ADI AD7569 / AD7669 'complete 8-bit analog I/O system', AD5590 '16 input, 16 output analog I/O port', AD7294 'monitor and control system with multichannel ADC, DACs'). The two converters are stored as the SAME electrical blocks the adc and dac families use, by reference, so a converter is described once in AAS whichever package it sits in. A part with only one of the two is an adc or a dac, never this family. The presence of the 'analogInputOutput' field at the top level of an AAS document discriminates the family.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "manufacturerInfo": {
+            "title": "analogInputOutputManufacturerInfo",
+            "allOf": [
+                {
+                    "$ref": "./utils.json#/$defs/manufacturerInfo"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "datasheetInfo": {
+                            "$ref": "#/$defs/datasheetInfo"
+                        }
+                    },
+                    "required": [
+                        "name",
+                        "datasheetInfo"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "distributorsInfo": {
+            "description": "Where to buy this component.",
+            "type": "array",
+            "items": {
+                "$ref": "https://psma.com/peas/utils.json#/$defs/distributorInfo"
+            }
+        },
+        "substitutesInfo": {
+            "description": "Replacement parts for this one: manufacturer-named successors and second sources. An entry with type 'successor' means THIS part is superseded by the named one, one hop, as the manufacturer states it - never inferred from a status of obsolete or from part-number similarity. The schema cannot check that the named part exists in the catalogue, or exists exactly once; that is the referential pass's job, as for CIAS component URIs. Evidence for the claim goes in the record's provenance[] with fields: [\"substitutesInfo\"], carrying the same sourceUrl, retrievedDate and verification stamp as any datasheet field.",
+            "type": "array",
+            "items": {
+                "$ref": "https://psma.com/peas/utils.json#/$defs/substituteInfo"
+            }
+        }
+    },
+    "anyOf": [
+        {
+            "required": [
+                "manufacturerInfo"
+            ]
+        },
+        {
+            "maxProperties": 0
+        }
+    ],
+    "$defs": {
+        "datasheetInfo": {
+            "title": "analogInputOutputDatasheetInfo",
+            "description": "All information extracted from the analog I/O part's datasheet.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "part": {
+                    "$ref": "./utils.json#/$defs/part"
+                },
+                "electrical": {
+                    "$ref": "#/$defs/electrical"
+                },
+                "thermal": {
+                    "$ref": "./utils.json#/$defs/thermal"
+                },
+                "mechanical": {
+                    "$ref": "./utils.json#/$defs/mechanical"
+                },
+                "pinout": {
+                    "description": "Per-pin function map (see utils pinout) — the deciding axis for IC interchangeability: same package does not imply same pinout.",
+                    "$ref": "./utils.json#/$defs/pinout"
+                },
+                "provenance": {
+                    "description": "Data-provenance trail (see provenance).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/provenance"
+                }
+            },
+            "required": [
+                "part",
+                "electrical"
+            ]
+        },
+        "electrical": {
+            "title": "analogInputOutputElectrical",
+            "description": "Analog I/O electricals: the ADC half, the DAC half, and the blocks the sheet prints once for the whole part. Each half is the electrical block of its own family (adc.json / dac.json), by reference and unchanged, so it keeps that family's required keys and stays closed; channel counts are each half's numberOfChannels (AD7294: 9 ADC inputs and 4 DACs; AD7669: 2 DACs). One home per fact: a reference, host interface, supply rail or power figure that the sheet prints ONCE for the part (AD7569: one bandgap reference, one bus port, one V_DD row) is stored here at part level and then not in a half; one that the sheet prints per converter (AD5590: ADCV_DD and DACV_DD, V_REFA and the DAC references, two serial ports) is stored in that half and then not at part level.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "adc": {
+                    "description": "The analog-to-digital converter in the package: the adc family's electrical block, with that family's required keys (resolution, architecture).",
+                    "$ref": "./adc.json#/$defs/electrical"
+                },
+                "dac": {
+                    "description": "The digital-to-analog converter(s) in the package: the dac family's electrical block, with that family's required key (resolution). Several identical DACs are one block with numberOfChannels. In this family the block names its architecture: architectureNotStated is not accepted here (see the rule below).",
+                    "$ref": "./dac.json#/$defs/electrical"
+                },
+                "referenceSource": {
+                    "description": "Source of a voltage reference that serves both converters. Per-converter references go in the halves.",
+                    "$ref": "./utils.json#/$defs/referenceSource"
+                },
+                "referenceVoltage": {
+                    "description": "Voltage of a reference that serves both converters, in V (nominal = typical, minimum / maximum = guaranteed limits). Per-converter references go in the halves.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "digitalInterface": {
+                    "description": "Host data interface(s) of a port that serves both converters. Per-converter ports go in the halves.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "./utils.json#/$defs/digitalInterface"
+                    }
+                },
+                "supply": {
+                    "description": "Analog supply rail that feeds the whole part. Per-converter rails go in the halves.",
+                    "$ref": "./utils.json#/$defs/supply"
+                },
+                "digitalSupplyVoltage": {
+                    "description": "Digital / IO supply voltage of the whole part, in V.",
+                    "type": "number"
+                },
+                "powerConsumption": {
+                    "description": "Total power consumption of the whole part, in W.",
+                    "type": "number",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "adc",
+                "dac"
+            ],
+            "allOf": [
+                {
+                    "$comment": "The dac family lets a DAC carry architectureNotStated instead of architecture, and backs that marker with an evidence rule on ITS datasheetInfo (a provenance entry that lists electrical.architecture). That rule does not reach a DAC block stored here, so the marker is refused in this family instead of being accepted without evidence: the DAC half names its architecture (the dac block itself demands exactly one of architecture and the marker, so refusing the marker leaves architecture required). Written as a refusal of the marker and not as required: [architecture], because quicktype, which generates the C++ types, answers a second required list on the block with a second DAC class and renamed DAC enums.",
+                    "properties": {
+                        "dac": {
+                            "not": {
+                                "required": [
+                                    "architectureNotStated"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ],
+            "dependentSchemas": {
+                "referenceSource": {
+                    "$comment": "One home per fact: a key stored at part level is not repeated in a half.",
+                    "properties": {
+                        "adc": {
+                            "not": {
+                                "required": [
+                                    "referenceSource"
+                                ]
+                            }
+                        },
+                        "dac": {
+                            "not": {
+                                "required": [
+                                    "referenceSource"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "referenceVoltage": {
+                    "properties": {
+                        "adc": {
+                            "not": {
+                                "required": [
+                                    "referenceVoltage"
+                                ]
+                            }
+                        },
+                        "dac": {
+                            "not": {
+                                "required": [
+                                    "referenceVoltage"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "digitalInterface": {
+                    "properties": {
+                        "adc": {
+                            "not": {
+                                "required": [
+                                    "digitalInterface"
+                                ]
+                            }
+                        },
+                        "dac": {
+                            "not": {
+                                "required": [
+                                    "digitalInterface"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "supply": {
+                    "properties": {
+                        "adc": {
+                            "not": {
+                                "required": [
+                                    "supply"
+                                ]
+                            }
+                        },
+                        "dac": {
+                            "not": {
+                                "required": [
+                                    "supply"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "digitalSupplyVoltage": {
+                    "properties": {
+                        "adc": {
+                            "not": {
+                                "required": [
+                                    "digitalSupplyVoltage"
+                                ]
+                            }
+                        },
+                        "dac": {
+                            "not": {
+                                "required": [
+                                    "digitalSupplyVoltage"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "powerConsumption": {
+                    "properties": {
+                        "adc": {
+                            "not": {
+                                "required": [
+                                    "powerConsumption"
+                                ]
+                            }
+                        },
+                        "dac": {
+                            "not": {
+                                "required": [
+                                    "powerConsumption"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

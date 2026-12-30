@@ -25,6 +25,7 @@
                         "multiplexer",
                         "adc",
                         "dac",
+                        "analogInputOutput",
                         "digitalPotentiometer",
                         "digitalIsolator",
                         "logicGate",
