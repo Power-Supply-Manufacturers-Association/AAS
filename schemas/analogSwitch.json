@@ -96,7 +96,7 @@
                     "type": "object",
                     "properties": {
                         "switchConfiguration": {
-                            "description": "Pole/throw configuration.",
+                            "description": "Pole/throw configuration of the switches in the package. For single-pole, single-throw switches the value also states what each switch does with its control input at logic LOW, read from the datasheet truth table: SPST-NO = open at control low (normally open), SPST-NC = closed at control low (normally closed), SPST-NO-NC = the package holds switches of both kinds (TMUX1123: channel 1 open and channel 2 closed at control low; the TMUXxx13 quads: two of each). SPST-NO-NC describes the switches, not the control inputs: a part whose switches all behave alike is never SPST-NO-NC, however many enable inputs it has. With SPST-NO-NC, numberOfSwitches is the total of both kinds, and which channel is which is stated per control pin in pinout[].polarity (activeHigh = that channel is open at control low).",
                             "type": "string",
                             "enum": [
                                 "SPST-NO",
@@ -108,7 +108,8 @@
                                 "SP4T",
                                 "DP3T",
                                 "DP4T",
-                                "4PST"
+                                "4PST",
+                                "SPST-NO-NC"
                             ]
                         },
                         "numberOfSwitches": {

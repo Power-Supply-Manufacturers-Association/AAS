@@ -89,7 +89,15 @@ The continuous fields are declared inside an `if`/`then`, so on a discrete PGA t
 
 Like the comparator, `sampleHold` also carries an optional ideal **`behavioral`** block (valid without `manufacturerInfo`, per PEAS-RFC 0001): `mode` (req: `trackWhileActive` = transparent while the trigger is active, holds otherwise / `sampleOnEdge` = captures on the active edge only), `threshold` (req, V on the trigger input), `polarity` (req: activeHigh/activeLow). A backend realises it as switch + hold capacitor + unity buffer (LTspice) or the XSPICE sample idiom (ngspice). See `examples/ideal-samplehold-behavioral.json`.
 
-**analogSwitch** = `switchCore` + `switchConfiguration` (req: SPST-NO/SPST-NC/SPDT/DPST/DPDT/SP3T/SP4T/DP3T/DP4T/4PST), `numberOfSwitches`, `totalHarmonicDistortion` (dB).
+**analogSwitch** = `switchCore` + `switchConfiguration` (req: SPST-NO/SPST-NC/SPDT/DPST/DPDT/SP3T/SP4T/DP3T/DP4T/4PST/SPST-NO-NC; see below), `numberOfSwitches`, `totalHarmonicDistortion` (dB).
+
+`switchConfiguration` of a single-pole, single-throw part is read from the datasheet truth table, by the state of each switch with its control input at logic LOW:
+
+- `SPST-NO`: every switch is open at control low (normally open; TMUX1121 "SEL1 = 0: Channel 1 OFF").
+- `SPST-NC`: every switch is closed at control low (normally closed; TMUX1122 "SEL1 = 0: Channel 1 ON").
+- `SPST-NO-NC`: the package holds switches of both kinds. TMUX1123 (two switches): "SEL1 = 0: Channel 1 OFF", "SEL2 = 0: Channel 2 ON"; its sheet prints the control logic as "Mixed". The TMUX1113 / TMUX5413 / TMUX6113 / TMUX6213 / TMUX7213 / TMUX7413F / TMUX8213 quads hold two of each. See `examples/tmux1123-mixed-spst-analog-switch.json`.
+- The value describes the switches, not the control inputs. A part whose switches all behave alike is never `SPST-NO-NC`, however many enable inputs it has (SN74CB3Q3345: one bank of eight switches behind an OR of an active-high and an active-low enable; all eight open and close together).
+- With `SPST-NO-NC`, `numberOfSwitches` is the total of both kinds; no second count is stored. Which channel is which is stated per control pin in `pinout[].polarity` (`activeHigh` = that channel is open at control low), which is also what decides a drop-in: TMUX6213 and TMUX8213 are both two-and-two, with the opposite channels closed at control low.
 
 **multiplexer** = `switchCore` + `multiplexerConfiguration` (req, e.g. "8:1"), `numberOfChannels`, `signalConfiguration` (`inputType`), `breakBeforeMakeTime`, `transitionTime`.
 

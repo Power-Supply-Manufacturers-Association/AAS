@@ -1,0 +1,136 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "two-channel precision switch, one channel closed and one open at control low",
+            "deviceType": "analogSwitch",
+            "minimumChannels": 2
+        }
+    },
+    "analogSwitch": {
+        "manufacturerInfo": {
+            "name": "Texas Instruments",
+            "reference": "TMUX1123",
+            "description": "5-V, Low-Leakage-Current, 1:1 (SPST), 2-Channel Precision Switches",
+            "datasheetUrl": "https://www.ti.com/lit/ds/symlink/tmux1123.pdf",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "TMUX1123DGKR",
+                    "package": "DGK (VSSOP, 8)"
+                },
+                "electrical": {
+                    "onResistance": 4.9,
+                    "onResistanceFlatness": 1.6,
+                    "onResistanceMatch": 0.5,
+                    "offLeakageCurrent": 9e-10,
+                    "chargeInjection": -1.5e-12,
+                    "offIsolation": -62,
+                    "crosstalk": -100,
+                    "bandwidth": 300000000,
+                    "supply": {
+                        "minimumSupplyVoltage": 1.08,
+                        "maximumSupplyVoltage": 5.5
+                    },
+                    "switchConfiguration": "SPST-NO-NC",
+                    "numberOfSwitches": 2
+                },
+                "thermal": {
+                    "operatingTemperature": {
+                        "minimum": -40,
+                        "maximum": 125
+                    },
+                    "storageTemperature": {
+                        "minimum": -65,
+                        "maximum": 150
+                    },
+                    "thermalResistanceJunctionAmbient": {
+                        "nominal": 205.5
+                    }
+                },
+                "pinout": [
+                    {
+                        "pin": "1",
+                        "name": "S1",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "2",
+                        "name": "D1",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "3",
+                        "name": "SEL2",
+                        "function": "logicInput",
+                        "polarity": "activeLow"
+                    },
+                    {
+                        "pin": "4",
+                        "name": "GND",
+                        "function": "ground"
+                    },
+                    {
+                        "pin": "5",
+                        "name": "S2",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "6",
+                        "name": "D2",
+                        "function": "signal"
+                    },
+                    {
+                        "pin": "7",
+                        "name": "SEL1",
+                        "function": "logicInput",
+                        "polarity": "activeHigh"
+                    },
+                    {
+                        "pin": "8",
+                        "name": "VDD",
+                        "function": "supplyPositive"
+                    }
+                ],
+                "provenance": [
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Texas Instruments datasheet TMUX1121, TMUX1122, TMUX1123, SCDS413B (revised February 2024)",
+                        "sourceUrl": "https://www.ti.com/lit/ds/symlink/tmux1123.pdf",
+                        "retrievedDate": "2026-12-13",
+                        "fields": [
+                            "part",
+                            "electrical.onResistance",
+                            "electrical.onResistanceFlatness",
+                            "electrical.onResistanceMatch",
+                            "electrical.offLeakageCurrent",
+                            "electrical.chargeInjection",
+                            "electrical.offIsolation",
+                            "electrical.crosstalk",
+                            "electrical.bandwidth",
+                            "electrical.supply",
+                            "electrical.numberOfSwitches",
+                            "thermal",
+                            "manufacturerInfo.description"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Section 6.5 (VDD = 5V +/-10 %, pages 5 and 6): maximum over -40 to +125 degC for on-resistance (4.9), matching (0.5), flatness (1.6) and source/drain off leakage (0.9 nA); typical at 25 degC for charge injection (-1.5 pC), off isolation and crosstalk at 1 MHz (-62 dB, -100 dB) and bandwidth (300 MHz). Supply and temperatures: sections 6.1 and 6.3 (page 4). Thermal resistance: section 6.4 (page 5). Orderable code and package: section 12."
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Texas Instruments datasheet TMUX1121, TMUX1122, TMUX1123, SCDS413B (revised February 2024)",
+                        "sourceUrl": "https://www.ti.com/lit/ds/symlink/tmux1123.pdf",
+                        "retrievedDate": "2026-12-13",
+                        "fields": [
+                            "electrical.switchConfiguration",
+                            "pinout"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Table 8-3, TMUX1123 Truth Table (page 21): SEL1 = 0 'Channel 1 OFF', SEL1 = 1 'Channel 1 ON'; SEL2 = 0 'Channel 2 ON', SEL2 = 1 'Channel 2 OFF'. Page 1: 'The two channels of the TMUX1123 are split with channel one supporting Logic 1, while channel two supports Logic 0', and Device Information prints CONTROL LOGIC 'Mixed'. Pin numbers and names: Table 5-1 (page 3)."
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": []
+}

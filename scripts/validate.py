@@ -74,6 +74,7 @@ OPA_MI = ["operationalAmplifier", "manufacturerInfo"]
 OPA_DS = OPA_MI + ["datasheetInfo"]
 CMP_EL = ["comparator", "manufacturerInfo", "datasheetInfo", "electrical"]
 ADC_EL = ["adc", "manufacturerInfo", "datasheetInfo", "electrical"]
+SW_EL = ["analogSwitch", "manufacturerInfo", "datasheetInfo", "electrical"]
 DAC_MI = ["dac", "manufacturerInfo"]
 DAC_DS = DAC_MI + ["datasheetInfo"]
 DAC_EL = DAC_DS + ["electrical"]
@@ -189,6 +190,17 @@ def negative_cases():
          [(ADC_EL + ["architecture"], "")], False),
         ("ADC without an architecture", "ad678-subranging-adc.json",
          [(ADC_EL + ["architecture"], DELETE)], False),
+        # analog switch configuration: SPST-NO-NC (both kinds in one package) is a value of its own; the enum stays
+        # a closed list of fixed strings and the field stays required
+        ("control: analog switch configuration SPST-NO-NC", "tmux1123-mixed-spst-analog-switch.json", [], True),
+        ("analog switch configuration with a slash (SPST-NO/NC)", "tmux1123-mixed-spst-analog-switch.json",
+         [(SW_EL + ["switchConfiguration"], "SPST-NO/NC")], False),
+        ("analog switch configuration without the kind (SPST)", "tmux1123-mixed-spst-analog-switch.json",
+         [(SW_EL + ["switchConfiguration"], "SPST")], False),
+        ("analog switch configuration in another case (spst-no-nc)", "tmux1123-mixed-spst-analog-switch.json",
+         [(SW_EL + ["switchConfiguration"], "spst-no-nc")], False),
+        ("analog switch without a configuration", "tmux1123-mixed-spst-analog-switch.json",
+         [(SW_EL + ["switchConfiguration"], DELETE)], False),
         # a DAC states its architecture or says, with evidence, that the maker's documents name none
         ("control: DAC marked architectureNotStated, with evidence", "ltc7106-current-dac.json",
          [], True),
