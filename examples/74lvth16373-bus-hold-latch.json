@@ -1,0 +1,113 @@
+{
+  "inputs": {
+    "designRequirements": {
+      "name": "16-bit transparent latch whose data inputs hold their last state",
+      "deviceType": "logicGate",
+      "minimumChannels": 16
+    }
+  },
+  "logicGate": {
+    "manufacturerInfo": {
+      "name": "onsemi",
+      "reference": "74LVTH16373",
+      "datasheetUrl": "https://www.onsemi.com/download/data-sheet/pdf/74lvt16373-d.pdf",
+      "description": "Low Voltage 16-Bit Transparent Latch with 3-STATE Outputs",
+      "status": "obsolete",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "74LVTH16373"
+        },
+        "electrical": {
+          "function": "latch",
+          "inputStage": "standard",
+          "outputStage": "threeState",
+          "gateCount": 16,
+          "logicSeries": "LVTH",
+          "supplyVoltage": {
+            "minimum": 2.7,
+            "maximum": 3.6
+          },
+          "maximumInputVoltage": 5.5,
+          "powerDownLeakage": 0.0001,
+          "partialPowerDown": true,
+          "inputCapacitance": 4e-12,
+          "outputLevels": [
+            {
+              "supplyVoltage": 2.7,
+              "outputCurrent": -0.008,
+              "highLevel": 2.4
+            },
+            {
+              "supplyVoltage": 2.7,
+              "outputCurrent": 0.0001,
+              "lowLevel": 0.2
+            },
+            {
+              "supplyVoltage": 2.7,
+              "outputCurrent": 0.024,
+              "lowLevel": 0.5
+            },
+            {
+              "supplyVoltage": 3.0,
+              "outputCurrent": -0.032,
+              "highLevel": 2.0
+            },
+            {
+              "supplyVoltage": 3.0,
+              "outputCurrent": 0.016,
+              "lowLevel": 0.4
+            },
+            {
+              "supplyVoltage": 3.0,
+              "outputCurrent": 0.032,
+              "lowLevel": 0.5
+            },
+            {
+              "supplyVoltage": 3.0,
+              "outputCurrent": 0.064,
+              "lowLevel": 0.55
+            }
+          ],
+          "busHold": true
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "minimum": -40,
+            "maximum": 85
+          },
+          "storageTemperature": {
+            "minimum": -65,
+            "maximum": 150
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "onsemi datasheet Fairchild DS012021, revised August 2024",
+            "sourceUrl": "https://www.onsemi.com/download/data-sheet/pdf/74lvt16373-d.pdf",
+            "retrievedDate": "2026-12-29",
+            "fields": [
+              "manufacturerInfo.datasheetInfo",
+              "manufacturerInfo.orderableCodes",
+              "manufacturerInfo.description",
+              "manufacturerInfo.status"
+            ]
+          }
+        ]
+      },
+      "orderableCodes": [
+        {
+          "code": "74LVTH16373MEA",
+          "package": "48-Lead Small Shrink Outline Package (SSOP), JEDEC MO-118, 0.300\" Wide",
+          "status": "obsolete"
+        },
+        {
+          "code": "74LVTH16373MTD",
+          "package": "48-Lead Thin Shrink Small Outline Package (TSSOP), JEDEC MO-153, 6.1mm Wide",
+          "status": "obsolete"
+        }
+      ]
+    }
+  },
+  "outputs": []
+}

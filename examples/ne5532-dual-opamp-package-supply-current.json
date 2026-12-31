@@ -1,0 +1,124 @@
+{
+  "inputs": {
+    "designRequirements": {
+      "name": "dual low-noise op amp on +/-15 V",
+      "deviceType": "operationalAmplifier",
+      "minimumChannels": 2
+    }
+  },
+  "operationalAmplifier": {
+    "manufacturerInfo": {
+      "name": "onsemi",
+      "reference": "NE5532",
+      "datasheetUrl": "https://www.onsemi.com/download/data-sheet/pdf/ne5532-d.pdf",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "NE5532"
+        },
+        "electrical": {
+          "inputOffsetVoltage": 0.004,
+          "inputOffsetVoltageDrift": 5e-06,
+          "inputOffsetCurrent": 1e-08,
+          "inputBiasCurrent": 3e-07,
+          "commonModeRejectionRatio": 100,
+          "powerSupplyRejectionRatio": 100.0,
+          "shortCircuitOutputCurrent": 0.038,
+          "gainBandwidthProduct": 10000000.0,
+          "slewRate": 9000000.0,
+          "supply": {
+            "minimumSupplyVoltage": 6,
+            "maximumSupplyVoltage": 40,
+            "dualSupply": true
+          },
+          "voltageNoiseDensity": 5e-09,
+          "voltageNoiseDensityFrequency": 1000,
+          "numberOfChannels": 2,
+          "unityGainStable": true,
+          "supplyCurrent": {
+            "nominal": 0.008,
+            "maximum": 0.016
+          }
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "minimum": 0,
+            "maximum": 70
+          },
+          "storageTemperature": {
+            "minimum": -65,
+            "maximum": 150
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "onsemi datasheet",
+            "sourceUrl": "https://www.onsemi.com/download/data-sheet/pdf/ne5532-d.pdf",
+            "retrievedDate": "2026-12-29",
+            "fields": [
+              "manufacturerInfo.datasheetInfo",
+              "manufacturerInfo.orderableCodes"
+            ]
+          }
+        ]
+      },
+      "orderableCodes": [
+        {
+          "code": "NE5532DG",
+          "package": "SO-16 WB",
+          "packing": "tube",
+          "quantity": 47
+        },
+        {
+          "code": "NE5532DR2",
+          "package": "SO-16 WB",
+          "packing": "tape-and-reel",
+          "quantity": 1000
+        },
+        {
+          "code": "NE5532DR2G",
+          "package": "SO-16 WB",
+          "packing": "tape-and-reel",
+          "quantity": 1000
+        },
+        {
+          "code": "NE5532D8",
+          "package": "SO-8",
+          "packing": "tube",
+          "quantity": 98
+        },
+        {
+          "code": "NE5532D8G",
+          "package": "SO-8",
+          "packing": "tube",
+          "quantity": 98
+        },
+        {
+          "code": "NE5532D8R2",
+          "package": "SO-8",
+          "packing": "tape-and-reel",
+          "quantity": 2500
+        },
+        {
+          "code": "NE5532D8R2G",
+          "package": "SO-8",
+          "packing": "tape-and-reel",
+          "quantity": 2500
+        },
+        {
+          "code": "NE5532N",
+          "package": "PDIP-8",
+          "packing": "tube",
+          "quantity": 50
+        },
+        {
+          "code": "NE5532NG",
+          "package": "PDIP-8",
+          "packing": "tube",
+          "quantity": 50
+        }
+      ]
+    }
+  },
+  "outputs": []
+}

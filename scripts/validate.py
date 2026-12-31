@@ -29,7 +29,10 @@ PSMA = os.path.dirname(HERE)
 def load_all():
     resources = []
     for repo in ("PEAS", "MAS", "CAS", "SAS", "RAS", "CONAS", "CTAS", "AAS", "TDAS", "EMAS", "TMAS", "FAS", "RFAS", "TAS", "CIAS", "COAS"):
-        pat = os.path.join(PSMA, repo, "schemas", "**", "*.json")
+        # AAS's own schemas come from the tree this script lives in (HERE), so the gate measures a
+        # worktree's schemas and not the main checkout's; the siblings come from the parent directory.
+        base = HERE if repo == "AAS" else os.path.join(PSMA, repo)
+        pat = os.path.join(base, "schemas", "**", "*.json")
         for f in glob.glob(pat, recursive=True):
             try:
                 doc = json.load(open(f))
@@ -343,7 +346,211 @@ def negative_cases():
         ("analog I/O document that also carries an adc family", AIO_FILE, [(["adc"], {})], False),
         ("designRequirements deviceType analogIo (not the family name)", AIO_FILE,
          [(["inputs", "designRequirements", "deviceType"], "analogIo")], False),
-    ] + _aio_one_home()
+    ] + _aio_one_home() + _conditions_and_translator_cases() + _package_supply_current_cases()
+
+
+LG_EL = ["logicGate", "manufacturerInfo", "datasheetInfo", "electrical"]
+FSA = "fsa2567-4pdt-analog-switch.json"
+FXL = "fxl4td245-dual-supply-translator.json"
+DEC = "74vhc139-dual-decoder.json"
+UNB = "nc7szu04-unbuffered-inverter.json"
+SCHMITT = "sn74lvc1g17-schmitt-buffer.json"
+HOLD = "74lvth16373-bus-hold-latch.json"
+KA324 = "ka324-quad-opamp-package-supply-current.json"
+NE5532 = "ne5532-dual-opamp-package-supply-current.json"
+KA393 = "ka393-dual-comparator-package-supply-current.json"
+
+
+def _conditions_and_translator_cases():
+    """Switch condition rows, 4PDT, dual-supply level shifters, the decoder function value, the unbuffered
+    flag and the bus-hold flag: positive controls first, then one rejection per rule."""
+    iso = SW_EL + ["offIsolationPoints", 0]
+    xt = SW_EL + ["crosstalkPoints", 0]
+    lk = SW_EL + ["offLeakageCurrentPoints", 0]
+    bw = SW_EL + ["bandwidthPoints", 0]
+    ron = SW_EL + ["onResistancePoints"]
+    thr0 = LG_EL + ["inputThresholds", 0]
+    lev0 = LG_EL + ["outputLevels", 0]
+    pd0 = LG_EL + ["propagationDelays", 0]
+    good_ron = {"resistance": {"nominal": 7.0, "maximum": 12.0}, "supplyVoltage": {"nominal": 1.8}}
+    return [
+        ("control: unmodified 4PDT switch example with condition rows", FSA, [], True),
+        ("control: unmodified dual-supply translator example", FXL, [], True),
+        ("control: unmodified decoder example", DEC, [], True),
+        ("control: unmodified unbuffered inverter example", UNB, [], True),
+        ("control: on-resistance row with a supply voltage", FSA, [(ron, [good_ron])], True),
+        ("control: on-resistance row on bipolar supplies", FSA,
+         [(ron, [{"resistance": {"maximum": 2.4}, "supplyVoltage": {"nominal": 30}, "dualSupply": True}])], True),
+        ("control: unbuffered false on a Schmitt buffer", SCHMITT, [(LG_EL + ["unbuffered"], False)], True),
+        ("control: unmodified bus-hold latch example", HOLD, [], True),
+        ("control: busHold false (the version without bus-hold)", HOLD, [(LG_EL + ["busHold"], False)], True),
+        ("control: busHold true on a dual-supply translator", FXL, [(LG_EL + ["busHold"], True)], True),
+        # --- analog switch: 4PDT and the condition rows
+        ("switch configuration 4PDT in another case (4pdt)", FSA, [(SW_CFG, "4pdt")], False),
+        ("switch configuration with a count in it (SPDT x4)", FSA, [(SW_CFG, "SPDT x4")], False),
+        ("off-isolation row without its frequency", FSA, [(iso + ["frequency"], DELETE)], False),
+        ("off-isolation row with the frequency as text", FSA, [(iso + ["frequency"], "10 MHz")], False),
+        ("off-isolation row with a free-text conditions key", FSA, [(iso + ["conditions"], "RL = 50 Ohm")], False),
+        ("off-isolation row with a bare number instead of a band", FSA, [(iso + ["isolation"], -60)], False),
+        ("off-isolation row whose supply voltage is a bare number", FSA, [(iso + ["supplyVoltage"], 3.3)], False),
+        ("crosstalk row without its frequency", FSA, [(xt + ["frequency"], DELETE)], False),
+        ("crosstalk row with a zero frequency", FSA, [(xt + ["frequency"], 0)], False),
+        ("crosstalk row with an unknown key (notes)", FSA, [(xt + ["notes"], "non-adjacent")], False),
+        ("leakage row with a bare number instead of a band", FSA, [(lk + ["current"], 6e-8)], False),
+        ("leakage row with dualSupply but no supply voltage", FSA,
+         [(lk + ["supplyVoltage"], DELETE), (lk + ["dualSupply"], False)], False),
+        ("leakage row with dualSupply as text", FSA, [(lk + ["dualSupply"], "yes")], False),
+        ("leakage row with the temperature as a bare number", FSA, [(lk + ["temperatureRange"], 25)], False),
+        ("bandwidth row with no condition at all", FSA, [(bw + ["supplyVoltage"], DELETE)], False),
+        ("bandwidth row with a bare number instead of a band", FSA, [(bw + ["bandwidth"], 4.75e8)], False),
+        ("bandwidth rows as an empty list", FSA, [(SW_EL + ["bandwidthPoints"], [])], False),
+        ("on-resistance row with no condition at all", FSA, [(ron, [{"resistance": {"maximum": 12.0}}])], False),
+        ("on-resistance row with a bare number instead of a band", FSA,
+         [(ron, [dict(good_ron, resistance=12.0)])], False),
+        ("on-resistance row with an unknown key (testCurrent)", FSA,
+         [(ron, [dict(good_ron, testCurrent=0.02)])], False),
+        ("on-resistance rows as one object instead of a list", FSA, [(ron, good_ron)], False),
+        # --- logic: dual-supply level shifters
+        ("dual-supply part that also states supplyVoltage", FXL,
+         [(LG_EL + ["supplyVoltage"], {"minimum": 1.1, "maximum": 3.6})], False),
+        ("dual-supply part without directionControl", FXL, [(LG_EL + ["directionControl"], DELETE)], False),
+        ("side-A supply without a side-B supply", FXL, [(LG_EL + ["supplyVoltageB"], DELETE)], False),
+        ("part with neither supplyVoltage nor the two sides", FXL,
+         [(LG_EL + ["supplyVoltageA"], DELETE), (LG_EL + ["supplyVoltageB"], DELETE)], False),
+        ("two supply rails on a function that is not levelShifter", FXL, [(LG_EL + ["function"], "buffer")], False),
+        ("side-A supply as a bare number", FXL, [(LG_EL + ["supplyVoltageA"], 3.3)], False),
+        ("directionControl with an unknown value (bidirectional)", FXL,
+         [(LG_EL + ["directionControl"], "bidirectional")], False),
+        ("supplyRelation with an unknown value (aBelowB)", FXL, [(LG_EL + ["supplyRelation"], "aBelowB")], False),
+        ("controlInputSupply with a pin name (VCCA)", FXL, [(LG_EL + ["controlInputSupply"], "VCCA")], False),
+        ("dual-supply threshold row keyed by supplyVoltage", FXL,
+         [(thr0 + ["supplyVoltageA"], DELETE), (thr0 + ["supplyVoltage"], 2.7)], False),
+        ("dual-supply threshold row without a port", FXL, [(thr0 + ["port"], DELETE)], False),
+        ("threshold row with an unknown port (C)", FXL, [(thr0 + ["port"], "C")], False),
+        ("threshold row for port A keyed by the side-B supply only", FXL,
+         [(thr0 + ["supplyVoltageA"], DELETE), (thr0 + ["supplyVoltageB"], 2.7)], False),
+        ("output-level row for the control port", FXL, [(lev0 + ["port"], "control")], False),
+        ("output-level row with the side-A supply as text", FXL, [(lev0 + ["supplyVoltageA"], "2.7 V")], False),
+        ("dual-supply delay row without a direction", FXL, [(pd0 + ["direction"], DELETE)], False),
+        ("dual-supply delay row with the direction as printed text (A to B)", FXL,
+         [(pd0 + ["direction"], "A to B")], False),
+        ("dual-supply delay row with one supply only", FXL, [(pd0 + ["supplyVoltageB"], DELETE)], False),
+        ("single-supply part with a row keyed by side A", DEC,
+         [(LG_EL + ["inputThresholds", 0, "supplyVoltage"], DELETE),
+          (LG_EL + ["inputThresholds", 0, "supplyVoltageA"], 2.0), (LG_EL + ["inputThresholds", 0, "port"], "A")],
+         False),
+        ("single-supply part with a port on a row", DEC, [(LG_EL + ["inputThresholds", 0, "port"], "A")], False),
+        ("single-supply part with directionControl", DEC, [(LG_EL + ["directionControl"], "fixed")], False),
+        ("single-supply delay row with a direction", DEC,
+         [(LG_EL + ["propagationDelays", 0, "direction"], "aToB")], False),
+        # --- logic: thresholds as a fraction of the supply
+        ("threshold ratio written as a percentage (70)", DEC,
+         [(LG_EL + ["inputThresholds", 1, "inputHighRatio"], 70)], False),
+        ("threshold row with V_IH both in volts and as a ratio", DEC,
+         [(LG_EL + ["inputThresholds", 1, "inputHigh"], 2.1)], False),
+        ("threshold ratio on a Schmitt-trigger input", SCHMITT,
+         [(LG_EL + ["inputThresholds", 0, "inputHighRatio"], 0.7)], False),
+        # --- logic: function values, decoder outputs, unbuffered
+        ("function with an unknown value (demultiplexer)", DEC, [(LG_EL + ["function"], "demultiplexer")], False),
+        ("decoder without outputsPerGate", DEC, [(LG_EL + ["outputsPerGate"], DELETE)], False),
+        ("outputsPerGate as text", DEC, [(LG_EL + ["outputsPerGate"], "4")], False),
+        ("outputsPerGate of one", DEC, [(LG_EL + ["outputsPerGate"], 1)], False),
+        ("outputsPerGate on an inverter", UNB, [(LG_EL + ["outputsPerGate"], 2)], False),
+        ("unbuffered as text", UNB, [(LG_EL + ["unbuffered"], "yes")], False),
+        ("unbuffered true on a buffer", UNB, [(LG_EL + ["function"], "buffer")], False),
+        ("unbuffered true on a Schmitt-trigger input", SCHMITT,
+         [(LG_EL + ["function"], "inverter"), (LG_EL + ["unbuffered"], True)], False),
+        # the two values taken out of the draft: no sheet on disk prints them, they return with the first sheet read
+        ("function multiplexer (not a value: no sheet read yet)", DEC,
+         [(LG_EL + ["function"], "multiplexer"), (LG_EL + ["outputsPerGate"], DELETE)], False),
+        ("function configurableGate (not a value: no sheet read yet)", DEC,
+         [(LG_EL + ["function"], "configurableGate"), (LG_EL + ["outputsPerGate"], DELETE)], False),
+        # --- logic: bus-hold
+        ("busHold as text", HOLD, [(LG_EL + ["busHold"], "yes")], False),
+        ("busHold as a number", HOLD, [(LG_EL + ["busHold"], 1)], False),
+        ("busHold as the hold current", HOLD, [(LG_EL + ["busHold"], 7.5e-05)], False),
+        ("bus-hold flag under another spelling (bushold)", HOLD,
+         [(LG_EL + ["busHold"], DELETE), (LG_EL + ["bushold"], True)], False),
+        ("unknown key in logic electricals (dataRate)", FXL, [(LG_EL + ["dataRate"], 1.4e8)], False),
+    ]
+
+
+def _package_supply_current_cases():
+    """Whole-package supply current of multi-channel amplifiers and comparators (supplyCurrent, a band, and
+    supplyCurrentPoints, typed rows): positive controls first, then one rejection per rule."""
+    band = {"nominal": 0.008, "maximum": 0.016}
+    row = {"current": {"nominal": 0.0007, "maximum": 0.0012}, "supplyVoltage": {"nominal": 5}}
+    opa, cmp_ = OPA_EL, CMP_EL
+    pts = opa + ["supplyCurrentPoints"]
+    cpts = cmp_ + ["supplyCurrentPoints"]
+    per_channel = ["supply", "quiescentCurrentPerChannel"]
+    pga_dual = [(PGA_EL + ["numberOfChannels"], 2), (PGA_EL + ["supplyCurrent"], {"nominal": 0.03})]
+    return [
+        ("control: unmodified quad op amp with package supply-current rows (KA324)", KA324, [], True),
+        ("control: unmodified dual op amp with one package supply current (NE5532)", NE5532, [], True),
+        ("control: unmodified dual comparator with package supply-current rows (KA393)", KA393, [], True),
+        ("control: op amp with the headline band beside its rows", KA324,
+         [(opa + ["supplyCurrent"], {"nominal": 0.0007, "maximum": 0.0012})], True),
+        ("control: op amp row on bipolar supplies over temperature", NE5532,
+         [(pts, [{"current": {"maximum": 0.013}, "supplyVoltage": {"nominal": 30}, "dualSupply": True,
+                  "temperatureRange": {"minimum": -55, "maximum": 125}}])], True),
+        ("control: comparator with one package supply current", KA393,
+         [(cpts, DELETE), (cmp_ + ["supplyCurrent"], {"nominal": 0.0008, "maximum": 0.0025})], True),
+        ("control: two-channel programmable-gain amplifier with a package supply current", "lmh6504-variable-gain-amplifier.json",
+         pga_dual, True),
+        ("control: multi-channel op amp with the per-channel figure and no package figure", KA324,
+         [(pts, DELETE), (opa + per_channel, 0.0002)], True),
+        # --- op amp (amplifierCommon)
+        ("op amp package supply current as a bare number", NE5532, [(opa + ["supplyCurrent"], 0.008)], False),
+        ("op amp package supply current as text", NE5532, [(opa + ["supplyCurrent"], "8 mA")], False),
+        ("op amp package supply current with an unknown bound (typical)", NE5532,
+         [(opa + ["supplyCurrent"], {"typical": 0.008})], False),
+        ("op amp with a package supply current and a per-channel figure", NE5532,
+         [(opa + per_channel, 0.004)], False),
+        ("op amp with package supply-current rows and a per-channel figure", KA324,
+         [(opa + per_channel, 0.000175)], False),
+        ("package supply current on a single-channel op amp", NE5532, [(opa + ["numberOfChannels"], 1)], False),
+        ("package supply current without numberOfChannels", NE5532, [(opa + ["numberOfChannels"], DELETE)], False),
+        ("package supply-current rows on a single-channel op amp", KA324, [(opa + ["numberOfChannels"], 1)], False),
+        ("package supply current inside the supply block", NE5532,
+         [(opa + ["supplyCurrent"], DELETE), (opa + ["supply", "supplyCurrent"], band)], False),
+        ("package supply current under another name (totalSupplyCurrent)", NE5532,
+         [(opa + ["supplyCurrent"], DELETE), (opa + ["totalSupplyCurrent"], band)], False),
+        ("supply-current row with no condition at all", KA324, [(pts, [{"current": {"maximum": 0.003}}])], False),
+        ("supply-current row with a bare number instead of a band", KA324, [(pts, [dict(row, current=0.0007)])], False),
+        ("supply-current row without its current", KA324, [(pts, [{"supplyVoltage": {"nominal": 5}}])], False),
+        ("supply-current row whose supply voltage is a bare number", KA324,
+         [(pts, [dict(row, supplyVoltage=5)])], False),
+        ("supply-current row with a free-text conditions key", KA324,
+         [(pts, [dict(row, conditions="RL = inf")])], False),
+        ("supply-current row with an unknown key (loadResistance)", KA324,
+         [(pts, [dict(row, loadResistance=2000)])], False),
+        ("supply-current row with dualSupply but no supply voltage", KA324,
+         [(pts, [{"current": {"maximum": 0.003}, "dualSupply": True, "temperatureRange": {"nominal": 25}}])], False),
+        ("supply-current rows as an empty list", KA324, [(pts, [])], False),
+        ("supply-current rows as one object instead of a list", KA324, [(pts, row)], False),
+        # --- comparator
+        ("comparator package supply current as a bare number", KA393,
+         [(cpts, DELETE), (cmp_ + ["supplyCurrent"], 0.0008)], False),
+        ("comparator with package supply-current rows and a per-channel figure", KA393,
+         [(cmp_ + per_channel, 0.0003)], False),
+        ("package supply-current rows on a single-channel comparator", KA393, [(cmp_ + ["numberOfChannels"], 1)], False),
+        ("comparator package supply-current rows without numberOfChannels", KA393,
+         [(cmp_ + ["numberOfChannels"], DELETE)], False),
+        ("comparator supply-current row with no condition at all", KA393,
+         [(cpts, [{"current": {"maximum": 0.0025}}])], False),
+        ("comparator supply-current row with an unknown key (notes)", KA393,
+         [(cpts, [dict(row, notes="RL = inf")])], False),
+        ("package supply current on a single-channel comparator", "tlv3201-comparator.json",
+         [(cmp_ + per_channel, DELETE), (cmp_ + ["supplyCurrent"], {"nominal": 4e-05})], False),
+        # --- the other families built on amplifierCommon follow the same rules; families without the slot refuse it
+        ("single-channel programmable-gain amplifier with a package supply current", "lmh6504-variable-gain-amplifier.json",
+         [(PGA_EL + ["supplyCurrent"], {"nominal": 0.03})], False),
+        ("two-channel programmable-gain amplifier with a package and a per-channel figure", "lmh6504-variable-gain-amplifier.json",
+         pga_dual + [(PGA_EL + per_channel, 0.015)], False),
+        ("package supply current on an ADC (no such slot in that family)", "ads1115-adc.json",
+         [(ADC_EL + per_channel, DELETE), (ADC_EL + ["supplyCurrent"], {"nominal": 0.0006})], False),
+    ]
 
 
 def main():

@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://psma.com/aas/logicGate.json",
     "title": "logicGate",
-    "description": "Discrete logic IC component data: gates, inverters, buffers (including Schmitt-trigger buffers), AND-OR-invert, latches, flip-flops and level shifters (74-series and the like). One family for all discrete logic; the Boolean function is electrical.function. It has switching thresholds, a Boolean function and logic output levels, which is why it is not the analog `buffer` (a unity-gain amplifier) nor a `comparator`; it has no isolation barrier, which is why it is not a `digitalIsolator`. The presence of the 'logicGate' field at the top level of an AAS document discriminates the family. All quantities SI base. Pin roles use the PEAS pinFunction vocabulary (input / output / vcc / ground / noConnect).",
+    "description": "Discrete logic IC component data: gates, inverters, buffers (including Schmitt-trigger buffers), AND-OR-invert, latches, flip-flops, decoders / demultiplexers and level shifters, including dual-supply translators (74-series and the like). One family for all discrete logic; the Boolean function is electrical.function. It has switching thresholds, a Boolean function and logic output levels, which is why it is not the analog `buffer` (a unity-gain amplifier) nor a `comparator`; it has no isolation barrier, which is why it is not a `digitalIsolator`. The presence of the 'logicGate' field at the top level of an AAS document discriminates the family. All quantities SI base. Pin roles use the PEAS pinFunction vocabulary (input / output / vcc / ground / noConnect).",
     "type": "object",
     "additionalProperties": false,
     "properties": {
@@ -89,14 +89,33 @@
         },
         "inputThresholdRow": {
             "title": "logicInputThresholdRow",
-            "description": "Input switching levels at one supply voltage, one row per printed V_CC column. A Schmitt-trigger input carries positiveThreshold / negativeThreshold / hysteresis; a standard input carries inputHigh / inputLow. Which set is allowed is pinned by electrical.inputStage.",
+            "description": "Input switching levels at one supply voltage, one row per printed V_CC column (a printed V_CC range with one figure is two rows, one per end of the range). A Schmitt-trigger input carries positiveThreshold / negativeThreshold / hysteresis; a standard input carries inputHigh / inputLow, or inputHighRatio / inputLowRatio when the sheet prints the level as a fraction of the supply. Which set is allowed is pinned by electrical.inputStage. On a dual-supply part the row names the inputs it is for (port) and is keyed by that side's supply instead of supplyVoltage.",
             "type": "object",
             "additionalProperties": false,
             "properties": {
                 "supplyVoltage": {
-                    "description": "Supply voltage V_CC of the row, in V.",
+                    "description": "Supply voltage V_CC of the row, in V (a part with one supply rail).",
                     "type": "number",
                     "exclusiveMinimum": 0
+                },
+                "supplyVoltageA": {
+                    "description": "Side-A supply voltage of the row, in V (dual-supply parts only; see electrical.supplyVoltageA for which rail is A).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "supplyVoltageB": {
+                    "description": "Side-B supply voltage of the row, in V (dual-supply parts only; see electrical.supplyVoltageB).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "port": {
+                    "description": "Which inputs of a dual-supply part the row is for: 'A' = the side-A data inputs (keyed by supplyVoltageA), 'B' = the side-B data inputs (keyed by supplyVoltageB), 'control' = the control inputs (direction, output enable), keyed by the rail electrical.controlInputSupply names. A sheet row printed against 'V_CCI' (the supply of whichever side is the input) is stored as two rows, one per side.",
+                    "type": "string",
+                    "enum": [
+                        "A",
+                        "B",
+                        "control"
+                    ]
                 },
                 "positiveThreshold": {
                     "description": "Positive-going input threshold V_T+, in V (Schmitt-trigger inputs only).",
@@ -117,22 +136,138 @@
                 "inputLow": {
                     "description": "Low-level input voltage V_IL (the maximum guaranteed to read low), in V (standard inputs only).",
                     "type": "number"
+                },
+                "inputHighRatio": {
+                    "description": "High-level input voltage V_IH printed as a fraction of the row's supply (0.65 x V_CC is stored as 0.65), dimensionless (standard inputs only). The supply is the row's supplyVoltage, or on a dual-supply part the supply of the row's port. Never stated together with inputHigh.",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 1
+                },
+                "inputLowRatio": {
+                    "description": "Low-level input voltage V_IL printed as a fraction of the row's supply (0.35 x V_CC is stored as 0.35), dimensionless (standard inputs only). Never stated together with inputLow.",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 1
                 }
             },
-            "required": [
-                "supplyVoltage"
+            "allOf": [
+                {
+                    "oneOf": [
+                        {
+                            "description": "Row of a single-supply part: keyed by supplyVoltage.",
+                            "required": [
+                                "supplyVoltage"
+                            ],
+                            "properties": {
+                                "supplyVoltageA": false,
+                                "supplyVoltageB": false,
+                                "port": false
+                            }
+                        },
+                        {
+                            "description": "Row of a dual-supply part: keyed by the side-A and / or side-B supply.",
+                            "required": [
+                                "port"
+                            ],
+                            "properties": {
+                                "supplyVoltage": false
+                            },
+                            "anyOf": [
+                                {
+                                    "required": [
+                                        "supplyVoltageA"
+                                    ]
+                                },
+                                {
+                                    "required": [
+                                        "supplyVoltageB"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "port": {
+                                "const": "A"
+                            }
+                        },
+                        "required": [
+                            "port"
+                        ]
+                    },
+                    "then": {
+                        "required": [
+                            "supplyVoltageA"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "port": {
+                                "const": "B"
+                            }
+                        },
+                        "required": [
+                            "port"
+                        ]
+                    },
+                    "then": {
+                        "required": [
+                            "supplyVoltageB"
+                        ]
+                    }
+                },
+                {
+                    "description": "A level is printed either in volts or as a fraction of the supply, never both in one row.",
+                    "not": {
+                        "required": [
+                            "inputHigh",
+                            "inputHighRatio"
+                        ]
+                    }
+                },
+                {
+                    "not": {
+                        "required": [
+                            "inputLow",
+                            "inputLowRatio"
+                        ]
+                    }
+                }
             ]
         },
         "outputLevelRow": {
             "title": "logicOutputLevelRow",
-            "description": "Output voltage at one supply voltage and load current, as printed (V_OH min / V_OL max rows).",
+            "description": "Output voltage at one supply voltage and load current, as printed (V_OH min / V_OL max rows). On a dual-supply part the row names the outputs it is for (port) and is keyed by that side's supply instead of supplyVoltage.",
             "type": "object",
             "additionalProperties": false,
             "properties": {
                 "supplyVoltage": {
-                    "description": "Supply voltage V_CC of the row, in V.",
+                    "description": "Supply voltage V_CC of the row, in V (a part with one supply rail).",
                     "type": "number",
                     "exclusiveMinimum": 0
+                },
+                "supplyVoltageA": {
+                    "description": "Side-A supply voltage of the row, in V (dual-supply parts only; see electrical.supplyVoltageA for which rail is A).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "supplyVoltageB": {
+                    "description": "Side-B supply voltage of the row, in V (dual-supply parts only; see electrical.supplyVoltageB).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "port": {
+                    "description": "Which outputs of a dual-supply part the row is for: 'A' = the side-A outputs (keyed by supplyVoltageA, the sheet's V_CCO when side A drives), 'B' = the side-B outputs (keyed by supplyVoltageB). The other side's supply is stated too when the row prints it.",
+                    "type": "string",
+                    "enum": [
+                        "A",
+                        "B"
+                    ]
                 },
                 "outputCurrent": {
                     "description": "Output current of the row, in A, signed as printed: I_OH negative (sourced), I_OL positive (sunk).",
@@ -148,20 +283,109 @@
                 }
             },
             "required": [
-                "supplyVoltage",
                 "outputCurrent"
+            ],
+            "allOf": [
+                {
+                    "oneOf": [
+                        {
+                            "description": "Row of a single-supply part: keyed by supplyVoltage.",
+                            "required": [
+                                "supplyVoltage"
+                            ],
+                            "properties": {
+                                "supplyVoltageA": false,
+                                "supplyVoltageB": false,
+                                "port": false
+                            }
+                        },
+                        {
+                            "description": "Row of a dual-supply part: keyed by the side-A and / or side-B supply.",
+                            "required": [
+                                "port"
+                            ],
+                            "properties": {
+                                "supplyVoltage": false
+                            },
+                            "anyOf": [
+                                {
+                                    "required": [
+                                        "supplyVoltageA"
+                                    ]
+                                },
+                                {
+                                    "required": [
+                                        "supplyVoltageB"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "port": {
+                                "const": "A"
+                            }
+                        },
+                        "required": [
+                            "port"
+                        ]
+                    },
+                    "then": {
+                        "required": [
+                            "supplyVoltageA"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "port": {
+                                "const": "B"
+                            }
+                        },
+                        "required": [
+                            "port"
+                        ]
+                    },
+                    "then": {
+                        "required": [
+                            "supplyVoltageB"
+                        ]
+                    }
+                }
             ]
         },
         "outputCurrentLimitRow": {
             "title": "logicOutputCurrentLimitRow",
-            "description": "Recommended-operating output current limits at one supply voltage (I_OH / I_OL), as magnitudes; the field name gives the direction.",
+            "description": "Recommended-operating output current limits at one supply voltage (I_OH / I_OL), as magnitudes; the field name gives the direction. On a dual-supply part the row names the outputs it is for (port) and is keyed by that side's supply instead of supplyVoltage.",
             "type": "object",
             "additionalProperties": false,
             "properties": {
                 "supplyVoltage": {
-                    "description": "Supply voltage V_CC of the row, in V.",
+                    "description": "Supply voltage V_CC of the row, in V (a part with one supply rail).",
                     "type": "number",
                     "exclusiveMinimum": 0
+                },
+                "supplyVoltageA": {
+                    "description": "Side-A supply voltage of the row, in V (dual-supply parts only; see electrical.supplyVoltageA for which rail is A).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "supplyVoltageB": {
+                    "description": "Side-B supply voltage of the row, in V (dual-supply parts only; see electrical.supplyVoltageB).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "port": {
+                    "description": "Which outputs of a dual-supply part the row is for: 'A' = the side-A outputs (keyed by supplyVoltageA, the sheet's V_CCO when side A drives), 'B' = the side-B outputs (keyed by supplyVoltageB). The other side's supply is stated too when the row prints it.",
+                    "type": "string",
+                    "enum": [
+                        "A",
+                        "B"
+                    ]
                 },
                 "sourceCurrent": {
                     "description": "Maximum high-level output current |I_OH| the output may source, in A.",
@@ -174,20 +398,107 @@
                     "minimum": 0
                 }
             },
-            "required": [
-                "supplyVoltage"
+            "allOf": [
+                {
+                    "oneOf": [
+                        {
+                            "description": "Row of a single-supply part: keyed by supplyVoltage.",
+                            "required": [
+                                "supplyVoltage"
+                            ],
+                            "properties": {
+                                "supplyVoltageA": false,
+                                "supplyVoltageB": false,
+                                "port": false
+                            }
+                        },
+                        {
+                            "description": "Row of a dual-supply part: keyed by the side-A and / or side-B supply.",
+                            "required": [
+                                "port"
+                            ],
+                            "properties": {
+                                "supplyVoltage": false
+                            },
+                            "anyOf": [
+                                {
+                                    "required": [
+                                        "supplyVoltageA"
+                                    ]
+                                },
+                                {
+                                    "required": [
+                                        "supplyVoltageB"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "port": {
+                                "const": "A"
+                            }
+                        },
+                        "required": [
+                            "port"
+                        ]
+                    },
+                    "then": {
+                        "required": [
+                            "supplyVoltageA"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "port": {
+                                "const": "B"
+                            }
+                        },
+                        "required": [
+                            "port"
+                        ]
+                    },
+                    "then": {
+                        "required": [
+                            "supplyVoltageB"
+                        ]
+                    }
+                }
             ]
         },
         "propagationDelayRow": {
             "title": "logicPropagationDelayRow",
-            "description": "Propagation delay t_pd at one supply voltage and load, as printed.",
+            "description": "Propagation delay t_pd at one supply voltage and load, as printed. On a dual-supply part the delay depends on both supplies and on the direction: the row states supplyVoltageA, supplyVoltageB and direction instead of supplyVoltage.",
             "type": "object",
             "additionalProperties": false,
             "properties": {
                 "supplyVoltage": {
-                    "description": "Supply voltage V_CC of the row (the column's nominal value), in V.",
+                    "description": "Supply voltage V_CC of the row (the column's nominal value), in V (a part with one supply rail).",
                     "type": "number",
                     "exclusiveMinimum": 0
+                },
+                "supplyVoltageA": {
+                    "description": "Side-A supply voltage of the row (the column's nominal value), in V (dual-supply parts only).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "supplyVoltageB": {
+                    "description": "Side-B supply voltage of the row (the column's nominal value), in V (dual-supply parts only).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "direction": {
+                    "description": "Signal direction of the row on a dual-supply part: 'aToB' = input on side A, output on side B (the sheet's 'A to B'); 'bToA' = the opposite.",
+                    "type": "string",
+                    "enum": [
+                        "aToB",
+                        "bToA"
+                    ]
                 },
                 "loadCapacitance": {
                     "description": "Load capacitance C_L of the row, in F.",
@@ -204,18 +515,45 @@
                 }
             },
             "required": [
-                "supplyVoltage",
                 "delay"
+            ],
+            "allOf": [
+                {
+                    "oneOf": [
+                        {
+                            "description": "Row of a single-supply part: keyed by supplyVoltage.",
+                            "required": [
+                                "supplyVoltage"
+                            ],
+                            "properties": {
+                                "supplyVoltageA": false,
+                                "supplyVoltageB": false,
+                                "direction": false
+                            }
+                        },
+                        {
+                            "description": "Row of a dual-supply part: keyed by the side-A and / or side-B supply.",
+                            "required": [
+                                "supplyVoltageA",
+                                "supplyVoltageB",
+                                "direction"
+                            ],
+                            "properties": {
+                                "supplyVoltage": false
+                            }
+                        }
+                    ]
+                }
             ]
         },
         "electrical": {
             "title": "logicGateElectrical",
-            "description": "Logic-IC electricals. Thresholds, output levels, current limits and delays are tables of datasheet rows, one per printed supply voltage (and load), never one number.",
+            "description": "Logic-IC electricals. Thresholds, output levels, current limits and delays are tables of datasheet rows, one per printed supply voltage (and load), never one number. A dual-supply translator states supplyVoltageA and supplyVoltageB instead of supplyVoltage, and its rows are keyed by side.",
             "type": "object",
             "additionalProperties": false,
             "properties": {
                 "function": {
-                    "description": "Logic function of each gate. 'buffer' = Y = A (non-inverting, including Schmitt-trigger buffers); 'andOrInvert' = AND-OR-invert; 'levelShifter' = a translating buffer between two supply domains.",
+                    "description": "Logic function of each gate. 'buffer' = Y = A (non-inverting, including Schmitt-trigger buffers); 'andOrInvert' = AND-OR-invert; 'levelShifter' = a translating buffer between two supply domains (one rail with over-voltage-tolerant inputs, or two rails: see supplyVoltageA / supplyVoltageB); 'decoder' = a decoder / demultiplexer: address inputs select one of outputsPerGate outputs, and with a data signal on its enable input the same part is a demultiplexer (74x138 1-of-8, 74x139 dual 1-of-4, NC7SZ19 1-of-2).",
                     "type": "string",
                     "enum": [
                         "buffer",
@@ -229,7 +567,8 @@
                         "andOrInvert",
                         "latch",
                         "flipFlop",
-                        "levelShifter"
+                        "levelShifter",
+                        "decoder"
                     ]
                 },
                 "inputStage": {
@@ -250,18 +589,64 @@
                     ]
                 },
                 "gateCount": {
-                    "description": "Number of gates (functions) in the package.",
+                    "description": "Number of gates (functions) in the package. For a level shifter: the number of translated bits (channels). For a decoder: the number of separate decoders (74x139: 2).",
                     "type": "integer",
                     "minimum": 1
                 },
                 "inputsPerGate": {
-                    "description": "Number of logic inputs per gate.",
+                    "description": "Number of logic inputs per gate. For a decoder: its address inputs (74x138: 3), enable inputs not counted.",
                     "type": "integer",
                     "minimum": 1
                 },
+                "outputsPerGate": {
+                    "description": "Number of decoded outputs per decoder (74x138: 8; 74x139: 4; NC7SZ19: 2). Decoders only, and required for them. Whether the selected output is driven LOW or HIGH is the polarity of the output pins in pinout[].",
+                    "type": "integer",
+                    "minimum": 2
+                },
+                "unbuffered": {
+                    "description": "True when the gate is a single inverting stage with no output buffer (the U of 74HCU04, NC7SZU04, CD4069UB), the kind used as a linear amplifier or crystal oscillator; false when the sheet states the gate is buffered. Absent when the sheet does not say. True is allowed only with function inverter / nand / nor and a standard input stage.",
+                    "type": "boolean"
+                },
+                "busHold": {
+                    "description": "True when the sheet states bus-hold (bushold) circuitry on the data inputs: a weak latch that keeps an unused or floating input at its last valid logic state, so no external pull-up or pull-down resistor is needed (74ALVCH16373, 74LVTH16373, FXLH1T45). False when the sheet states the part is the version without bus-hold (74LVT16373: 'also available without bushold feature'). Absent when the sheet does not say.",
+                    "type": "boolean"
+                },
                 "supplyVoltage": {
-                    "description": "Recommended operating supply voltage V_CC, in V (minimum / maximum).",
+                    "description": "Recommended operating supply voltage V_CC, in V (minimum / maximum). A part with one supply rail; a dual-supply part states supplyVoltageA and supplyVoltageB instead.",
                     "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "supplyVoltageA": {
+                    "description": "Recommended operating voltage of the side-A supply rail of a dual-supply part, in V (minimum / maximum). Side A is the rail the sheet names A, 1 or L (V_CCA, V_CC1, V_L); its port is 'A' in the rows. Stated together with supplyVoltageB and never with supplyVoltage.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "supplyVoltageB": {
+                    "description": "Recommended operating voltage of the side-B supply rail of a dual-supply part, in V (minimum / maximum). Side B is the rail the sheet names B or 2, or leaves without a suffix beside V_L / V_CC1 (V_CCB, V_CC2, V_CC).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "supplyRelation": {
+                    "description": "Whether the two supply rails of a dual-supply part may take any value independently. 'independent' = each rail anywhere in its own range, either may be the higher (FXL4TD245); 'aNotAboveB' = the sheet requires side A at or below side B (NLSX0102: V_L <= V_CC; 74VCX164245: V_CCA <= V_CCB).",
+                    "type": "string",
+                    "enum": [
+                        "independent",
+                        "aNotAboveB"
+                    ]
+                },
+                "directionControl": {
+                    "description": "How the signal direction of a dual-supply part is set. 'fixed' = each bit translates one way only (FXLP34); 'directionPin' = one or more direction inputs (DIR, T/R; the pins are in pinout[]) set it (FXL4TD245, SN74AVC4T245); 'autoSensing' = the part senses which side is driven, no direction input (NLSX0102, FXL2SD106). Required on a dual-supply part.",
+                    "type": "string",
+                    "enum": [
+                        "fixed",
+                        "directionPin",
+                        "autoSensing"
+                    ]
+                },
+                "controlInputSupply": {
+                    "description": "The supply rail the control inputs (direction, output enable) of a dual-supply part are referenced to: 'A' (FXL4TD245: T/R and OE supplied by V_CCA; NLSX0102: EN referenced to V_L) or 'B' (74VCX164245: T/R and OE supplied by V_CCB). Rows of inputThresholds with port 'control' are keyed by this rail.",
+                    "type": "string",
+                    "enum": [
+                        "A",
+                        "B"
+                    ]
                 },
                 "dataRetentionVoltage": {
                     "description": "Minimum supply voltage for data retention only, in V.",
@@ -334,8 +719,7 @@
             "required": [
                 "function",
                 "inputStage",
-                "outputStage",
-                "supplyVoltage"
+                "outputStage"
             ],
             "allOf": [
                 {
@@ -356,7 +740,9 @@
                                 "items": {
                                     "properties": {
                                         "inputHigh": false,
-                                        "inputLow": false
+                                        "inputLow": false,
+                                        "inputHighRatio": false,
+                                        "inputLowRatio": false
                                     }
                                 }
                             }
@@ -372,6 +758,142 @@
                                         "hysteresis": false
                                     }
                                 }
+                            }
+                        }
+                    }
+                },
+                {
+                    "description": "One supply rail (supplyVoltage, rows keyed by supplyVoltage) or two (supplyVoltageA and supplyVoltageB with directionControl, rows keyed by side); never a mix. Two rails are a level shifter.",
+                    "oneOf": [
+                        {
+                            "required": [
+                                "supplyVoltage"
+                            ],
+                            "properties": {
+                                "supplyVoltageA": false,
+                                "supplyVoltageB": false,
+                                "supplyRelation": false,
+                                "directionControl": false,
+                                "controlInputSupply": false,
+                                "inputThresholds": {
+                                    "items": {
+                                        "required": [
+                                            "supplyVoltage"
+                                        ]
+                                    }
+                                },
+                                "outputLevels": {
+                                    "items": {
+                                        "required": [
+                                            "supplyVoltage"
+                                        ]
+                                    }
+                                },
+                                "outputCurrentLimits": {
+                                    "items": {
+                                        "required": [
+                                            "supplyVoltage"
+                                        ]
+                                    }
+                                },
+                                "propagationDelays": {
+                                    "items": {
+                                        "required": [
+                                            "supplyVoltage"
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "required": [
+                                "supplyVoltageA",
+                                "supplyVoltageB",
+                                "directionControl"
+                            ],
+                            "properties": {
+                                "supplyVoltage": false,
+                                "function": {
+                                    "const": "levelShifter"
+                                },
+                                "inputThresholds": {
+                                    "items": {
+                                        "properties": {
+                                            "supplyVoltage": false
+                                        }
+                                    }
+                                },
+                                "outputLevels": {
+                                    "items": {
+                                        "properties": {
+                                            "supplyVoltage": false
+                                        }
+                                    }
+                                },
+                                "outputCurrentLimits": {
+                                    "items": {
+                                        "properties": {
+                                            "supplyVoltage": false
+                                        }
+                                    }
+                                },
+                                "propagationDelays": {
+                                    "items": {
+                                        "properties": {
+                                            "supplyVoltage": false
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "description": "A decoder states how many outputs it decodes to; no other function carries outputsPerGate.",
+                    "if": {
+                        "properties": {
+                            "function": {
+                                "const": "decoder"
+                            }
+                        },
+                        "required": [
+                            "function"
+                        ]
+                    },
+                    "then": {
+                        "required": [
+                            "outputsPerGate"
+                        ]
+                    },
+                    "else": {
+                        "properties": {
+                            "outputsPerGate": false
+                        }
+                    }
+                },
+                {
+                    "description": "Only a single inverting stage can be unbuffered.",
+                    "if": {
+                        "properties": {
+                            "unbuffered": {
+                                "const": true
+                            }
+                        },
+                        "required": [
+                            "unbuffered"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "function": {
+                                "enum": [
+                                    "inverter",
+                                    "nand",
+                                    "nor"
+                                ]
+                            },
+                            "inputStage": {
+                                "const": "standard"
                             }
                         }
                     }

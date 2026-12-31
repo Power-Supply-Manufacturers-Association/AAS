@@ -253,7 +253,7 @@
                     "type": "object",
                     "properties": {
                         "switchConfiguration": {
-                            "description": "Pole/throw configuration of the switches in the package. For single-pole, single-throw switches the value also states what each switch does with its control input at logic LOW, read from the datasheet truth table: SPST-NO = open at control low (normally open), SPST-NC = closed at control low (normally closed), SPST-NO-NC = the package holds switches of both kinds (TMUX1123: channel 1 open and channel 2 closed at control low; the TMUXxx13 quads: two of each). SPST-NO-NC describes the switches, not the control inputs: a part whose switches all behave alike is never SPST-NO-NC, however many enable inputs it has. For a part that states enableCombination, 'control low' is every enable input at logic LOW, and the schema allows only the value that follows from enableCombination and the enable pins' polarity (SN74CBT3345C: 'any' with one activeLow enable, closed with both low, SPST-NC). With SPST-NO-NC, numberOfSwitches is the total of both kinds, and which channel is which is stated per control pin in pinout[].polarity (activeHigh = that channel is open at control low).",
+                            "description": "Pole/throw configuration of the switches in the package, as the datasheet presents them. A multi-pole value (DPST, DPDT, DP3T, DP4T, 4PST, 4PDT) is for poles the sheet presents as one switch moved together by one control input; numberOfSwitches then counts those groups (FSA2567, four double-throw poles under one select input, '4PDT' in its sheet: 4PDT with numberOfSwitches 1; a 'dual DPDT' with two select inputs: DPDT with numberOfSwitches 2). A single-pole value is for a part the sheet presents as separate channels or bits, also when one enable input serves several of them; numberOfSwitches then counts the channels (a 24-bit bus switch with two enable inputs: SPST-NC with numberOfSwitches 24). For single-pole, single-throw switches the value also states what each switch does with its control input at logic LOW, read from the datasheet truth table: SPST-NO = open at control low (normally open), SPST-NC = closed at control low (normally closed), SPST-NO-NC = the package holds switches of both kinds (TMUX1123: channel 1 open and channel 2 closed at control low; the TMUXxx13 quads: two of each). SPST-NO-NC describes the switches, not the control inputs: a part whose switches all behave alike is never SPST-NO-NC, however many enable inputs it has. For a part that states enableCombination, 'control low' is every enable input at logic LOW, and the schema allows only the value that follows from enableCombination and the enable pins' polarity (SN74CBT3345C: 'any' with one activeLow enable, closed with both low, SPST-NC). With SPST-NO-NC, numberOfSwitches is the total of both kinds, and which channel is which is stated per control pin in pinout[].polarity (activeHigh = that channel is open at control low).",
                             "type": "string",
                             "enum": [
                                 "SPST-NO",
@@ -266,11 +266,12 @@
                                 "DP3T",
                                 "DP4T",
                                 "4PST",
+                                "4PDT",
                                 "SPST-NO-NC"
                             ]
                         },
                         "numberOfSwitches": {
-                            "description": "Independent switches in the package.",
+                            "description": "Number of switches of the stated switchConfiguration in the package: the channels of a single-pole part, the ganged groups of a multi-pole part (a 4PDT under one select input is 1, not 4).",
                             "type": "integer",
                             "minimum": 1
                         },

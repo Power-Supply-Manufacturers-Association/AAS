@@ -93,7 +93,7 @@
         },
         "supply": {
             "title": "supply",
-            "description": "Power-supply operating window, shared by every family. The min/max span is the total (V+)-(V-); a part that runs off one rail sets dualSupply=false. Per-channel quiescent current is stored (device total = quiescentCurrentPerChannel x numberOfChannels) to avoid double-modelling a redundant total.",
+            "description": "Power-supply operating window, shared by every family. The min/max span is the total (V+)-(V-); a part that runs off one rail sets dualSupply=false. quiescentCurrentPerChannel holds the figure a sheet states per channel. A figure the sheet prints for the whole package is not divided by the channel count: it goes in the family's own supplyCurrent slot, where the family has one (the amplifier families, comparator, digitalPotentiometer, currentSensor), and such a record does not also carry the per-channel figure.",
             "type": "object",
             "additionalProperties": false,
             "properties": {
@@ -110,7 +110,7 @@
                     "type": "boolean"
                 },
                 "quiescentCurrentPerChannel": {
-                    "description": "No-load quiescent supply current per channel, in A.",
+                    "description": "No-load quiescent supply current per channel, in A: the figure the sheet states per channel / per amplifier, or the supply current of a single-channel part. Not a whole-package figure divided by the channel count.",
                     "type": "number",
                     "minimum": 0
                 },
@@ -221,7 +221,7 @@
         },
         "amplifierCommon": {
             "title": "amplifierCommon",
-            "description": "Electrical parameters shared by the linear-amplifier families (operationalAmplifier, instrumentationAmplifier, differenceAmplifier, programmableGainAmplifier, buffer). Open base: a family extends it by allOf and closes the composed object with unevaluatedProperties:false. Derivable quantities are deliberately omitted (no total supply current; no SINAD/ENOB).",
+            "description": "Electrical parameters shared by the linear-amplifier families (operationalAmplifier, instrumentationAmplifier, differenceAmplifier, programmableGainAmplifier, buffer, sampleHold). Open base: a family extends it by allOf and closes the composed object with unevaluatedProperties:false. Derivable quantities are deliberately omitted (no SINAD/ENOB), and no supply current is ever derived: the whole-package figure (supplyCurrent / supplyCurrentPoints) is stored only as the sheet prints it.",
             "type": "object",
             "properties": {
                 "numberOfChannels": {
@@ -279,8 +279,76 @@
                 },
                 "supply": {
                     "$ref": "#/$defs/supply"
+                },
+                "supplyCurrent": {
+                    "description": "Supply current of the whole package (all amplifiers together, no load), in A, as the datasheet prints it: Typ is nominal, Max is maximum. For a multi-channel part whose sheet prints one supply-current figure for the package, whether the row says 'total' / 'all amplifiers' / 'both amplifiers' or carries no such words. Never computed from a per-channel figure and never divided into one: a sheet that states 'per amplifier' / 'per channel' uses supply.quiescentCurrentPerChannel instead, and a record carries at most one of the two. Multi-channel parts only (numberOfChannels 2 or more); the supply current of a single-channel part stays in supply.quiescentCurrentPerChannel. A sheet that prints the figure at several supply voltages or temperatures puts every printed row in supplyCurrentPoints; this slot then holds only the row at the condition the sheet's front page or title names, and is absent when the front page names none.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "supplyCurrentPoints": {
+                    "description": "The whole-package supply current at each printed supply voltage and / or temperature, one entry per datasheet row (the same figure and the same rules as supplyCurrent). Used when the sheet prints the figure at more than one condition.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/supplyCurrentPoint"
+                    }
                 }
-            }
+            },
+            "allOf": [
+                {
+                    "$comment": "supplyCurrent / supplyCurrentPoints (the figure printed for the whole package) and supply.quiescentCurrentPerChannel (the figure printed per channel) describe the same current; a record carries at most one of them, so neither is ever computed from the other.",
+                    "not": {
+                        "anyOf": [
+                            {
+                                "required": [
+                                    "supplyCurrent"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "supplyCurrentPoints"
+                                ]
+                            }
+                        ],
+                        "required": [
+                            "supply"
+                        ],
+                        "properties": {
+                            "supply": {
+                                "required": [
+                                    "quiescentCurrentPerChannel"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "$comment": "The whole-package figure is for multi-channel parts: it needs numberOfChannels of 2 or more. On a single-channel part the supply current is the per-channel figure.",
+                    "if": {
+                        "anyOf": [
+                            {
+                                "required": [
+                                    "supplyCurrent"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "supplyCurrentPoints"
+                                ]
+                            }
+                        ]
+                    },
+                    "then": {
+                        "required": [
+                            "numberOfChannels"
+                        ],
+                        "properties": {
+                            "numberOfChannels": {
+                                "minimum": 2
+                            }
+                        }
+                    }
+                }
+            ]
         },
         "switchCore": {
             "title": "switchCore",
@@ -288,9 +356,17 @@
             "type": "object",
             "properties": {
                 "onResistance": {
-                    "description": "On-resistance R_ON (max), in Ohm.",
+                    "description": "On-resistance R_ON (max), in Ohm. This scalar is the headline figure with no stored condition; rows with their conditions go in onResistancePoints. When both are stated the scalar equals the bound of one of the rows.",
                     "type": "number",
                     "minimum": 0
+                },
+                "onResistancePoints": {
+                    "description": "On-resistance rows, one per printed supply voltage and / or temperature (see onResistancePoint).",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/onResistancePoint"
+                    }
                 },
                 "onResistanceFlatness": {
                     "description": "On-resistance flatness: max-min R_ON over the signal range, in Ohm. Distinct from match.",
@@ -303,9 +379,17 @@
                     "minimum": 0
                 },
                 "offLeakageCurrent": {
-                    "description": "Source/drain OFF-state leakage current, in A.",
+                    "description": "Source/drain OFF-state leakage current, in A. This scalar is the headline figure with no stored condition; rows with their conditions go in offLeakageCurrentPoints. When both are stated the scalar equals the bound of one of the rows.",
                     "type": "number",
                     "minimum": 0
+                },
+                "offLeakageCurrentPoints": {
+                    "description": "OFF-state leakage rows, one per printed supply voltage and / or temperature (see offLeakageCurrentPoint).",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/offLeakageCurrentPoint"
+                    }
                 },
                 "chargeInjection": {
                     "description": "Charge injected onto the load when the switch toggles Q_INJ, in C.",
@@ -322,17 +406,41 @@
                     "minimum": 0
                 },
                 "offIsolation": {
-                    "description": "Off-isolation (signal attenuation through an open switch) at a stated frequency, in dB.",
+                    "description": "Off-isolation (signal attenuation through an open switch), in dB, signed as printed. The frequency it holds at cannot be stated here: a figure with its frequency goes in offIsolationPoints. This scalar is the headline figure with no stored condition; rows with their conditions go in offIsolationPoints. When both are stated the scalar equals the bound of one of the rows.",
                     "type": "number"
+                },
+                "offIsolationPoints": {
+                    "description": "Off-isolation rows, one per printed frequency (see offIsolationPoint).",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/offIsolationPoint"
+                    }
                 },
                 "crosstalk": {
-                    "description": "Channel-to-channel crosstalk at a stated frequency, in dB.",
+                    "description": "Channel-to-channel crosstalk, in dB, signed as printed. The frequency it holds at cannot be stated here: a figure with its frequency goes in crosstalkPoints. This scalar is the headline figure with no stored condition; rows with their conditions go in crosstalkPoints. When both are stated the scalar equals the bound of one of the rows.",
                     "type": "number"
                 },
+                "crosstalkPoints": {
+                    "description": "Crosstalk rows, one per printed frequency (see crosstalkPoint).",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/crosstalkPoint"
+                    }
+                },
                 "bandwidth": {
-                    "description": "-3 dB on-path bandwidth, in Hz.",
+                    "description": "-3 dB on-path bandwidth, in Hz. This scalar is the headline figure with no stored condition; rows with their conditions go in bandwidthPoints. When both are stated the scalar equals the bound of one of the rows.",
                     "type": "number",
                     "minimum": 0
+                },
+                "bandwidthPoints": {
+                    "description": "Bandwidth rows, one per printed supply voltage and / or temperature (see bandwidthPoint).",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/bandwidthPoint"
+                    }
                 },
                 "signalRange": {
                     "description": "Allowed switched-signal range, in V.",
@@ -345,6 +453,258 @@
                     "$ref": "#/$defs/supply"
                 }
             }
+        },
+        "onResistancePoint": {
+            "title": "onResistancePoint",
+            "description": "On-resistance at one printed supply voltage and / or temperature: one datasheet row. At least one of the two conditions is stated; a figure with no condition is the scalar onResistance.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "resistance": {
+                    "description": "On-resistance R_ON of the row, in Ohm: Typ column is nominal, Max column is maximum.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "supplyVoltage": {
+                    "description": "Supply voltage the row is specified at, in V, counted as the supply block counts it: the total (V+)-(V-). A single printed value is nominal (V_CC = 2.7 V: nominal 2.7; +/-15 V: nominal 30); a printed range is minimum / maximum (V_CC = 2.7 V to 3.6 V).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "dualSupply": {
+                    "description": "True when the row is specified on bipolar (+/-) supplies, false on a single rail. Stated only together with supplyVoltage, and needed only for a part with both kinds of table (+/-5 V and +10 V have the same total).",
+                    "type": "boolean"
+                },
+                "temperatureRange": {
+                    "description": "Ambient temperature the row is guaranteed at, in degC: a single-temperature column is nominal (T_A = 25 degC: nominal 25), a range column is minimum / maximum (T_A = -40 degC to +85 degC).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                }
+            },
+            "required": [
+                "resistance"
+            ],
+            "dependentRequired": {
+                "dualSupply": [
+                    "supplyVoltage"
+                ]
+            },
+            "anyOf": [
+                {
+                    "required": [
+                        "supplyVoltage"
+                    ]
+                },
+                {
+                    "required": [
+                        "temperatureRange"
+                    ]
+                }
+            ]
+        },
+        "offLeakageCurrentPoint": {
+            "title": "offLeakageCurrentPoint",
+            "description": "Source / drain OFF-state leakage current at one printed supply voltage and / or temperature: one datasheet row. At least one of the two conditions is stated.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "current": {
+                    "description": "OFF-state leakage current of the row, in A, as a magnitude: Typ column is nominal, a +/- limit is maximum.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "supplyVoltage": {
+                    "description": "Supply voltage the row is specified at, in V, counted as the supply block counts it: the total (V+)-(V-). A single printed value is nominal (V_CC = 2.7 V: nominal 2.7; +/-15 V: nominal 30); a printed range is minimum / maximum (V_CC = 2.7 V to 3.6 V).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "dualSupply": {
+                    "description": "True when the row is specified on bipolar (+/-) supplies, false on a single rail. Stated only together with supplyVoltage, and needed only for a part with both kinds of table (+/-5 V and +10 V have the same total).",
+                    "type": "boolean"
+                },
+                "temperatureRange": {
+                    "description": "Ambient temperature the row is guaranteed at, in degC: a single-temperature column is nominal (T_A = 25 degC: nominal 25), a range column is minimum / maximum (T_A = -40 degC to +85 degC).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                }
+            },
+            "required": [
+                "current"
+            ],
+            "dependentRequired": {
+                "dualSupply": [
+                    "supplyVoltage"
+                ]
+            },
+            "anyOf": [
+                {
+                    "required": [
+                        "supplyVoltage"
+                    ]
+                },
+                {
+                    "required": [
+                        "temperatureRange"
+                    ]
+                }
+            ]
+        },
+        "offIsolationPoint": {
+            "title": "offIsolationPoint",
+            "description": "Off-isolation at one printed signal frequency: one datasheet row. The frequency is always stated; supply voltage and temperature where the row prints them.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "isolation": {
+                    "description": "Off-isolation of the row, in dB, signed as printed (-60 dB is stored as -60): Typ column is nominal.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "frequency": {
+                    "description": "Signal frequency the row is specified at, in Hz.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "supplyVoltage": {
+                    "description": "Supply voltage the row is specified at, in V, counted as the supply block counts it: the total (V+)-(V-). A single printed value is nominal (V_CC = 2.7 V: nominal 2.7; +/-15 V: nominal 30); a printed range is minimum / maximum (V_CC = 2.7 V to 3.6 V).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "dualSupply": {
+                    "description": "True when the row is specified on bipolar (+/-) supplies, false on a single rail. Stated only together with supplyVoltage, and needed only for a part with both kinds of table (+/-5 V and +10 V have the same total).",
+                    "type": "boolean"
+                },
+                "temperatureRange": {
+                    "description": "Ambient temperature the row is guaranteed at, in degC: a single-temperature column is nominal (T_A = 25 degC: nominal 25), a range column is minimum / maximum (T_A = -40 degC to +85 degC).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                }
+            },
+            "required": [
+                "isolation",
+                "frequency"
+            ],
+            "dependentRequired": {
+                "dualSupply": [
+                    "supplyVoltage"
+                ]
+            }
+        },
+        "crosstalkPoint": {
+            "title": "crosstalkPoint",
+            "description": "Channel-to-channel crosstalk at one printed signal frequency: one datasheet row. The frequency is always stated; supply voltage and temperature where the row prints them.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "crosstalk": {
+                    "description": "Crosstalk of the row, in dB, signed as printed (-60 dB is stored as -60): Typ column is nominal.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "frequency": {
+                    "description": "Signal frequency the row is specified at, in Hz.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "supplyVoltage": {
+                    "description": "Supply voltage the row is specified at, in V, counted as the supply block counts it: the total (V+)-(V-). A single printed value is nominal (V_CC = 2.7 V: nominal 2.7; +/-15 V: nominal 30); a printed range is minimum / maximum (V_CC = 2.7 V to 3.6 V).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "dualSupply": {
+                    "description": "True when the row is specified on bipolar (+/-) supplies, false on a single rail. Stated only together with supplyVoltage, and needed only for a part with both kinds of table (+/-5 V and +10 V have the same total).",
+                    "type": "boolean"
+                },
+                "temperatureRange": {
+                    "description": "Ambient temperature the row is guaranteed at, in degC: a single-temperature column is nominal (T_A = 25 degC: nominal 25), a range column is minimum / maximum (T_A = -40 degC to +85 degC).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                }
+            },
+            "required": [
+                "crosstalk",
+                "frequency"
+            ],
+            "dependentRequired": {
+                "dualSupply": [
+                    "supplyVoltage"
+                ]
+            }
+        },
+        "bandwidthPoint": {
+            "title": "bandwidthPoint",
+            "description": "-3 dB on-path bandwidth at one printed supply voltage and / or temperature: one datasheet row. At least one of the two conditions is stated.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "bandwidth": {
+                    "description": "-3 dB bandwidth of the row, in Hz, in the column the sheet prints it under (Typ is nominal, Min is minimum, Max is maximum).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "supplyVoltage": {
+                    "description": "Supply voltage the row is specified at, in V, counted as the supply block counts it: the total (V+)-(V-). A single printed value is nominal (V_CC = 2.7 V: nominal 2.7; +/-15 V: nominal 30); a printed range is minimum / maximum (V_CC = 2.7 V to 3.6 V).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "dualSupply": {
+                    "description": "True when the row is specified on bipolar (+/-) supplies, false on a single rail. Stated only together with supplyVoltage, and needed only for a part with both kinds of table (+/-5 V and +10 V have the same total).",
+                    "type": "boolean"
+                },
+                "temperatureRange": {
+                    "description": "Ambient temperature the row is guaranteed at, in degC: a single-temperature column is nominal (T_A = 25 degC: nominal 25), a range column is minimum / maximum (T_A = -40 degC to +85 degC).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                }
+            },
+            "required": [
+                "bandwidth"
+            ],
+            "dependentRequired": {
+                "dualSupply": [
+                    "supplyVoltage"
+                ]
+            },
+            "anyOf": [
+                {
+                    "required": [
+                        "supplyVoltage"
+                    ]
+                },
+                {
+                    "required": [
+                        "temperatureRange"
+                    ]
+                }
+            ]
+        },
+        "supplyCurrentPoint": {
+            "title": "supplyCurrentPoint",
+            "description": "Whole-package supply current at one printed supply voltage and / or temperature: one datasheet row. At least one of the two conditions is stated.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "current": {
+                    "description": "Supply current of the whole package in the row, in A, no load: Typ column is nominal, Max column is maximum.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "supplyVoltage": {
+                    "description": "Supply voltage the row is specified at, in V, counted as the supply block counts it: the total (V+)-(V-). A single printed value is nominal (V_CC = 2.7 V: nominal 2.7; +/-15 V: nominal 30); a printed range is minimum / maximum (V_CC = 2.7 V to 3.6 V).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "dualSupply": {
+                    "description": "True when the row is specified on bipolar (+/-) supplies, false on a single rail. Stated only together with supplyVoltage, and needed only for a part with both kinds of table (+/-5 V and +10 V have the same total).",
+                    "type": "boolean"
+                },
+                "temperatureRange": {
+                    "description": "Ambient temperature the row is guaranteed at, in degC: a single-temperature column is nominal (T_A = 25 degC: nominal 25), a range column is minimum / maximum (T_A = -40 degC to +85 degC).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                }
+            },
+            "required": [
+                "current"
+            ],
+            "dependentRequired": {
+                "dualSupply": [
+                    "supplyVoltage"
+                ]
+            },
+            "anyOf": [
+                {
+                    "required": [
+                        "supplyVoltage"
+                    ]
+                },
+                {
+                    "required": [
+                        "temperatureRange"
+                    ]
+                }
+            ]
         },
         "converterDynamics": {
             "title": "converterDynamics",

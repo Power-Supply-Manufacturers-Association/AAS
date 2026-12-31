@@ -1,0 +1,105 @@
+{
+  "inputs": {
+    "designRequirements": {
+      "name": "four double-throw poles under one select input",
+      "deviceType": "analogSwitch",
+      "minimumChannels": 4
+    }
+  },
+  "analogSwitch": {
+    "manufacturerInfo": {
+      "name": "onsemi",
+      "reference": "FSA2567",
+      "datasheetUrl": "https://www.onsemi.com/download/data-sheet/pdf/fsa2567-d.pdf",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "FSA2567"
+        },
+        "electrical": {
+          "switchConfiguration": "4PDT",
+          "numberOfSwitches": 1,
+          "supply": {
+            "minimumSupplyVoltage": 1.65,
+            "maximumSupplyVoltage": 4.3
+          },
+          "offLeakageCurrentPoints": [
+            {
+              "current": {
+                "maximum": 6e-08
+              },
+              "supplyVoltage": {
+                "nominal": 4.3
+              },
+              "temperatureRange": {
+                "minimum": -40,
+                "maximum": 85
+              }
+            }
+          ],
+          "offIsolationPoints": [
+            {
+              "isolation": {
+                "nominal": -60
+              },
+              "frequency": 10000000.0,
+              "supplyVoltage": {
+                "minimum": 2.7,
+                "maximum": 3.6
+              }
+            }
+          ],
+          "crosstalkPoints": [
+            {
+              "crosstalk": {
+                "nominal": -60
+              },
+              "frequency": 10000000.0,
+              "supplyVoltage": {
+                "minimum": 2.7,
+                "maximum": 3.6
+              }
+            }
+          ],
+          "bandwidthPoints": [
+            {
+              "bandwidth": {
+                "nominal": 475000000.0
+              },
+              "supplyVoltage": {
+                "minimum": 2.7,
+                "maximum": 3.6
+              }
+            }
+          ]
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "minimum": -40,
+            "maximum": 85
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "onsemi datasheet FSA2567/D Rev. 3",
+            "sourceUrl": "https://www.onsemi.com/download/data-sheet/pdf/fsa2567-d.pdf",
+            "retrievedDate": "2026-12-30",
+            "fields": [
+              "manufacturerInfo.datasheetInfo",
+              "manufacturerInfo.orderableCodes"
+            ]
+          }
+        ]
+      },
+      "orderableCodes": [
+        {
+          "code": "FSA2567MPX"
+        },
+        {
+          "code": "FSA2567UMX"
+        }
+      ]
+    }
+  },
+  "outputs": []
+}

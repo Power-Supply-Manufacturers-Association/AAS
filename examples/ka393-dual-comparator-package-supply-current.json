@@ -1,0 +1,88 @@
+{
+  "inputs": {
+    "designRequirements": {
+      "name": "dual comparator, 5 V supply",
+      "deviceType": "comparator",
+      "minimumChannels": 2
+    }
+  },
+  "comparator": {
+    "manufacturerInfo": {
+      "name": "onsemi",
+      "reference": "KA393",
+      "datasheetUrl": "https://www.onsemi.com/download/data-sheet/pdf/ka393a-d.pdf",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "KA393"
+        },
+        "electrical": {
+          "inputOffsetVoltage": 0.005,
+          "supply": {
+            "minimumSupplyVoltage": 2,
+            "maximumSupplyVoltage": 36,
+            "dualSupply": true
+          },
+          "numberOfChannels": 2,
+          "inputBiasCurrent": 6.5e-08,
+          "supplyCurrentPoints": [
+            {
+              "current": {
+                "nominal": 0.0006,
+                "maximum": 0.001
+              },
+              "supplyVoltage": {
+                "nominal": 5
+              },
+              "temperatureRange": {
+                "nominal": 25
+              }
+            },
+            {
+              "current": {
+                "nominal": 0.0008,
+                "maximum": 0.0025
+              },
+              "supplyVoltage": {
+                "nominal": 30
+              },
+              "temperatureRange": {
+                "nominal": 25
+              }
+            }
+          ]
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "minimum": 0,
+            "maximum": 70
+          },
+          "storageTemperature": {
+            "minimum": -65,
+            "maximum": 150
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "onsemi datasheet",
+            "sourceUrl": "https://www.onsemi.com/download/data-sheet/pdf/ka393a-d.pdf",
+            "retrievedDate": "2026-12-29",
+            "fields": [
+              "electrical.inputBiasCurrent",
+              "manufacturerInfo.datasheetInfo",
+              "manufacturerInfo.orderableCodes"
+            ]
+          }
+        ]
+      },
+      "orderableCodes": [
+        {
+          "code": "KA393DTF",
+          "package": "8-Lead SOIC",
+          "packing": "tape-and-reel"
+        }
+      ]
+    }
+  },
+  "outputs": []
+}

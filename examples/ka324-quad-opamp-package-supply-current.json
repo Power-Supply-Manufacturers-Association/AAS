@@ -1,0 +1,97 @@
+{
+  "inputs": {
+    "designRequirements": {
+      "name": "quad general-purpose op amp, single 5 V supply",
+      "deviceType": "operationalAmplifier",
+      "minimumChannels": 4
+    }
+  },
+  "operationalAmplifier": {
+    "manufacturerInfo": {
+      "name": "onsemi",
+      "reference": "KA324",
+      "datasheetUrl": "https://www.onsemi.com/download/data-sheet/pdf/ka324-d.pdf",
+      "status": "obsolete",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "KA324"
+        },
+        "electrical": {
+          "inputOffsetVoltage": 0.007,
+          "inputOffsetCurrent": 3e-09,
+          "inputBiasCurrent": 4e-08,
+          "supply": {
+            "minimumSupplyVoltage": 3,
+            "maximumSupplyVoltage": 32,
+            "dualSupply": true
+          },
+          "openLoopGain": 100.0,
+          "commonModeRejectionRatio": 75,
+          "powerSupplyRejectionRatio": 100,
+          "shortCircuitOutputCurrent": 0.04,
+          "inputOffsetVoltageDrift": 7e-06,
+          "numberOfChannels": 4,
+          "unityGainStable": true,
+          "inputIncludesNegativeRail": true,
+          "supplyCurrentPoints": [
+            {
+              "current": {
+                "nominal": 0.001,
+                "maximum": 0.003
+              },
+              "supplyVoltage": {
+                "nominal": 30
+              },
+              "temperatureRange": {
+                "nominal": 25
+              }
+            },
+            {
+              "current": {
+                "nominal": 0.0007,
+                "maximum": 0.0012
+              },
+              "supplyVoltage": {
+                "nominal": 5
+              },
+              "temperatureRange": {
+                "nominal": 25
+              }
+            }
+          ]
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "minimum": 0,
+            "maximum": 70
+          },
+          "storageTemperature": {
+            "minimum": -65,
+            "maximum": 150
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "onsemi datasheet",
+            "sourceUrl": "https://www.onsemi.com/download/data-sheet/pdf/ka324-d.pdf",
+            "retrievedDate": "2026-12-29",
+            "fields": [
+              "manufacturerInfo.datasheetInfo",
+              "manufacturerInfo.status",
+              "manufacturerInfo.orderableCodes"
+            ]
+          }
+        ]
+      },
+      "orderableCodes": [
+        {
+          "code": "KA324DTF",
+          "package": "SOP 14L",
+          "packing": "tape-and-reel"
+        }
+      ]
+    }
+  },
+  "outputs": []
+}

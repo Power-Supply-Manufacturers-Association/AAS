@@ -1,0 +1,244 @@
+{
+  "inputs": {
+    "designRequirements": {
+      "name": "4-bit translator between two supply rails, direction set per bit",
+      "deviceType": "logicGate",
+      "minimumChannels": 4
+    }
+  },
+  "logicGate": {
+    "manufacturerInfo": {
+      "name": "onsemi",
+      "reference": "FXL4TD245",
+      "datasheetUrl": "https://www.onsemi.com/download/data-sheet/pdf/fxl4td245-d.pdf",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "FXL4TD245"
+        },
+        "electrical": {
+          "function": "levelShifter",
+          "inputStage": "standard",
+          "outputStage": "threeState",
+          "gateCount": 4,
+          "inputsPerGate": 1,
+          "supplyVoltageA": {
+            "minimum": 1.1,
+            "maximum": 3.6
+          },
+          "supplyVoltageB": {
+            "minimum": 1.1,
+            "maximum": 3.6
+          },
+          "supplyRelation": "independent",
+          "directionControl": "directionPin",
+          "controlInputSupply": "A",
+          "inputThresholds": [
+            {
+              "supplyVoltageA": 2.7,
+              "port": "A",
+              "inputHigh": 2.0,
+              "inputLow": 0.8
+            },
+            {
+              "supplyVoltageA": 3.6,
+              "port": "A",
+              "inputHigh": 2.0,
+              "inputLow": 0.8
+            },
+            {
+              "supplyVoltageA": 1.65,
+              "port": "A",
+              "inputHighRatio": 0.65
+            },
+            {
+              "supplyVoltageA": 2.3,
+              "port": "A",
+              "inputHighRatio": 0.65
+            },
+            {
+              "supplyVoltageB": 2.7,
+              "port": "B",
+              "inputHigh": 2.0,
+              "inputLow": 0.8
+            },
+            {
+              "supplyVoltageB": 3.6,
+              "port": "B",
+              "inputHigh": 2.0,
+              "inputLow": 0.8
+            },
+            {
+              "supplyVoltageB": 1.65,
+              "port": "B",
+              "inputHighRatio": 0.65
+            },
+            {
+              "supplyVoltageB": 2.3,
+              "port": "B",
+              "inputHighRatio": 0.65
+            },
+            {
+              "supplyVoltageA": 2.7,
+              "port": "control",
+              "inputHigh": 2.0,
+              "inputLow": 0.8
+            },
+            {
+              "supplyVoltageA": 3.6,
+              "port": "control",
+              "inputHigh": 2.0,
+              "inputLow": 0.8
+            },
+            {
+              "supplyVoltageA": 1.65,
+              "port": "control",
+              "inputHighRatio": 0.65,
+              "inputLowRatio": 0.35
+            },
+            {
+              "supplyVoltageA": 2.3,
+              "port": "control",
+              "inputHighRatio": 0.65,
+              "inputLowRatio": 0.35
+            }
+          ],
+          "outputLevels": [
+            {
+              "supplyVoltageA": 2.7,
+              "supplyVoltageB": 2.7,
+              "port": "A",
+              "outputCurrent": -0.012,
+              "highLevel": 2.2
+            },
+            {
+              "supplyVoltageA": 3.0,
+              "supplyVoltageB": 3.0,
+              "port": "A",
+              "outputCurrent": -0.018,
+              "highLevel": 2.4
+            },
+            {
+              "supplyVoltageA": 2.7,
+              "supplyVoltageB": 2.7,
+              "port": "A",
+              "outputCurrent": 0.012,
+              "lowLevel": 0.4
+            },
+            {
+              "supplyVoltageA": 3.0,
+              "supplyVoltageB": 3.0,
+              "port": "A",
+              "outputCurrent": 0.018,
+              "lowLevel": 0.4
+            },
+            {
+              "supplyVoltageA": 2.7,
+              "supplyVoltageB": 2.7,
+              "port": "B",
+              "outputCurrent": -0.012,
+              "highLevel": 2.2
+            },
+            {
+              "supplyVoltageA": 3.0,
+              "supplyVoltageB": 3.0,
+              "port": "B",
+              "outputCurrent": -0.018,
+              "highLevel": 2.4
+            },
+            {
+              "supplyVoltageA": 2.7,
+              "supplyVoltageB": 2.7,
+              "port": "B",
+              "outputCurrent": 0.012,
+              "lowLevel": 0.4
+            },
+            {
+              "supplyVoltageA": 3.0,
+              "supplyVoltageB": 3.0,
+              "port": "B",
+              "outputCurrent": 0.018,
+              "lowLevel": 0.4
+            }
+          ],
+          "propagationDelays": [
+            {
+              "supplyVoltageA": 3.3,
+              "supplyVoltageB": 3.3,
+              "direction": "aToB",
+              "delay": {
+                "maximum": 3.5e-09
+              },
+              "temperatureRange": {
+                "minimum": -40,
+                "maximum": 85
+              }
+            },
+            {
+              "supplyVoltageA": 3.3,
+              "supplyVoltageB": 3.3,
+              "direction": "bToA",
+              "delay": {
+                "maximum": 3.5e-09
+              },
+              "temperatureRange": {
+                "minimum": -40,
+                "maximum": 85
+              }
+            },
+            {
+              "supplyVoltageA": 3.3,
+              "supplyVoltageB": 2.5,
+              "direction": "aToB",
+              "delay": {
+                "maximum": 3.9e-09
+              },
+              "temperatureRange": {
+                "minimum": -40,
+                "maximum": 85
+              }
+            },
+            {
+              "supplyVoltageA": 3.3,
+              "supplyVoltageB": 2.5,
+              "direction": "bToA",
+              "delay": {
+                "maximum": 3.8e-09
+              },
+              "temperatureRange": {
+                "minimum": -40,
+                "maximum": 85
+              }
+            }
+          ]
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "minimum": -40,
+            "maximum": 85
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "onsemi datasheet FXL4TD245/D Rev. 2",
+            "sourceUrl": "https://www.onsemi.com/download/data-sheet/pdf/fxl4td245-d.pdf",
+            "retrievedDate": "2026-12-29",
+            "fields": [
+              "manufacturerInfo.datasheetInfo",
+              "manufacturerInfo.orderableCodes"
+            ]
+          }
+        ]
+      },
+      "orderableCodes": [
+        {
+          "code": "FXL4TD245BQX"
+        },
+        {
+          "code": "FXL4TD245UMX"
+        }
+      ]
+    }
+  },
+  "outputs": []
+}

@@ -1,0 +1,218 @@
+{
+  "inputs": {
+    "designRequirements": {
+      "name": "single unbuffered inverter for a crystal oscillator",
+      "deviceType": "logicGate",
+      "minimumChannels": 1
+    }
+  },
+  "logicGate": {
+    "manufacturerInfo": {
+      "name": "onsemi",
+      "reference": "NC7SZU04",
+      "datasheetUrl": "https://www.onsemi.com/download/data-sheet/pdf/nc7szu04-d.pdf",
+      "description": "TinyLogic UHS Unbuffered Inverter",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "NC7SZU04"
+        },
+        "electrical": {
+          "function": "inverter",
+          "inputStage": "standard",
+          "outputStage": "pushPull",
+          "gateCount": 1,
+          "logicSeries": "UHS",
+          "supplyVoltage": {
+            "minimum": 1.65,
+            "maximum": 5.5
+          },
+          "inputsPerGate": 1,
+          "dataRetentionVoltage": 1.5,
+          "maximumInputVoltage": 5.5,
+          "supplyCurrent": 2e-05,
+          "inputCapacitance": 4.5e-12,
+          "outputLevels": [
+            {
+              "supplyVoltage": 1.65,
+              "outputCurrent": -0.004,
+              "highLevel": 1.29
+            },
+            {
+              "supplyVoltage": 1.65,
+              "outputCurrent": 0.004,
+              "lowLevel": 0.24
+            },
+            {
+              "supplyVoltage": 2.3,
+              "outputCurrent": -0.008,
+              "highLevel": 1.9
+            },
+            {
+              "supplyVoltage": 2.3,
+              "outputCurrent": 0.008,
+              "lowLevel": 0.3
+            },
+            {
+              "supplyVoltage": 2.7,
+              "outputCurrent": -0.012,
+              "highLevel": 2.2
+            },
+            {
+              "supplyVoltage": 2.7,
+              "outputCurrent": 0.012,
+              "lowLevel": 0.4
+            },
+            {
+              "supplyVoltage": 3.0,
+              "outputCurrent": -0.016,
+              "highLevel": 2.4
+            },
+            {
+              "supplyVoltage": 3.0,
+              "outputCurrent": -0.024,
+              "highLevel": 2.3
+            },
+            {
+              "supplyVoltage": 3.0,
+              "outputCurrent": 0.016,
+              "lowLevel": 0.4
+            },
+            {
+              "supplyVoltage": 3.0,
+              "outputCurrent": 0.024,
+              "lowLevel": 0.55
+            },
+            {
+              "supplyVoltage": 4.5,
+              "outputCurrent": -0.032,
+              "highLevel": 3.8
+            },
+            {
+              "supplyVoltage": 4.5,
+              "outputCurrent": 0.032,
+              "lowLevel": 0.55
+            }
+          ],
+          "propagationDelays": [
+            {
+              "supplyVoltage": 1.65,
+              "loadCapacitance": 1.5e-11,
+              "delay": {
+                "maximum": 1.21e-08
+              },
+              "temperatureRange": {
+                "minimum": -40,
+                "maximum": 85
+              }
+            },
+            {
+              "supplyVoltage": 1.8,
+              "loadCapacitance": 1.5e-11,
+              "delay": {
+                "maximum": 9e-09
+              },
+              "temperatureRange": {
+                "minimum": -40,
+                "maximum": 85
+              }
+            },
+            {
+              "supplyVoltage": 2.5,
+              "loadCapacitance": 1.5e-11,
+              "delay": {
+                "maximum": 6.5e-09
+              },
+              "temperatureRange": {
+                "minimum": -40,
+                "maximum": 85
+              }
+            },
+            {
+              "supplyVoltage": 3.3,
+              "loadCapacitance": 1.5e-11,
+              "delay": {
+                "maximum": 4.8e-09
+              },
+              "temperatureRange": {
+                "minimum": -40,
+                "maximum": 85
+              }
+            },
+            {
+              "supplyVoltage": 3.3,
+              "loadCapacitance": 5e-11,
+              "delay": {
+                "maximum": 6.5e-09
+              },
+              "temperatureRange": {
+                "minimum": -40,
+                "maximum": 85
+              }
+            },
+            {
+              "supplyVoltage": 5.0,
+              "loadCapacitance": 1.5e-11,
+              "delay": {
+                "maximum": 4.1e-09
+              },
+              "temperatureRange": {
+                "minimum": -40,
+                "maximum": 85
+              }
+            },
+            {
+              "supplyVoltage": 5.0,
+              "loadCapacitance": 5e-11,
+              "delay": {
+                "maximum": 5.5e-09
+              },
+              "temperatureRange": {
+                "minimum": -40,
+                "maximum": 85
+              }
+            }
+          ],
+          "unbuffered": true
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "minimum": -40,
+            "maximum": 85
+          },
+          "storageTemperature": {
+            "minimum": -65,
+            "maximum": 150
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "onsemi datasheet NC7SZU04/D Rev. 9",
+            "sourceUrl": "https://www.onsemi.com/download/data-sheet/pdf/nc7szu04-d.pdf",
+            "retrievedDate": "2026-12-29",
+            "fields": [
+              "manufacturerInfo.datasheetInfo",
+              "manufacturerInfo.orderableCodes",
+              "manufacturerInfo.description"
+            ]
+          }
+        ]
+      },
+      "orderableCodes": [
+        {
+          "code": "NC7SZU04P5X",
+          "package": "SC-88A",
+          "packing": "tape-and-reel",
+          "quantity": 3000
+        },
+        {
+          "code": "NC7SZU04FHX",
+          "package": "UDFN6, MicroPak2",
+          "packing": "tape-and-reel",
+          "quantity": 5000
+        }
+      ]
+    }
+  },
+  "outputs": []
+}

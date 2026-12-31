@@ -201,6 +201,18 @@
                 },
                 "supply": {
                     "$ref": "./utils.json#/$defs/supply"
+                },
+                "supplyCurrent": {
+                    "description": "Supply current of the whole package (all comparators together, no load), in A, as the datasheet prints it: Typ is nominal, Max is maximum. For a multi-channel part whose sheet prints one supply-current figure for the package, whether the row says 'total' / 'all comparators' / 'both comparators' or carries no such words. Never computed from a per-channel figure and never divided into one: a sheet that states 'per comparator' / 'per channel' uses supply.quiescentCurrentPerChannel instead, and a record carries at most one of the two. Multi-channel parts only (numberOfChannels 2 or more); the supply current of a single-channel part stays in supply.quiescentCurrentPerChannel. A sheet that prints the figure at several supply voltages or temperatures puts every printed row in supplyCurrentPoints; this slot then holds only the row at the condition the sheet's front page or title names, and is absent when the front page names none.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "supplyCurrentPoints": {
+                    "description": "The whole-package supply current at each printed supply voltage and / or temperature, one entry per datasheet row (the same figure and the same rules as supplyCurrent). Used when the sheet prints the figure at more than one condition.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "./utils.json#/$defs/supplyCurrentPoint"
+                    }
                 }
             },
             "dependentSchemas": {
@@ -214,7 +226,63 @@
                         }
                     }
                 }
-            }
+            },
+            "allOf": [
+                {
+                    "$comment": "supplyCurrent / supplyCurrentPoints (the figure printed for the whole package) and supply.quiescentCurrentPerChannel (the figure printed per channel) describe the same current; a record carries at most one of them, so neither is ever computed from the other.",
+                    "not": {
+                        "anyOf": [
+                            {
+                                "required": [
+                                    "supplyCurrent"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "supplyCurrentPoints"
+                                ]
+                            }
+                        ],
+                        "required": [
+                            "supply"
+                        ],
+                        "properties": {
+                            "supply": {
+                                "required": [
+                                    "quiescentCurrentPerChannel"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "$comment": "The whole-package figure is for multi-channel parts: it needs numberOfChannels of 2 or more. On a single-channel part the supply current is the per-channel figure.",
+                    "if": {
+                        "anyOf": [
+                            {
+                                "required": [
+                                    "supplyCurrent"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "supplyCurrentPoints"
+                                ]
+                            }
+                        ]
+                    },
+                    "then": {
+                        "required": [
+                            "numberOfChannels"
+                        ],
+                        "properties": {
+                            "numberOfChannels": {
+                                "minimum": 2
+                            }
+                        }
+                    }
+                }
+            ]
         }
     }
 }
