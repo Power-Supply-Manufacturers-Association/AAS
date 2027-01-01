@@ -39,11 +39,13 @@
                 "nominal": 0.001,
                 "maximum": 0.003
               },
-              "supplyVoltage": {
-                "nominal": 30
-              },
-              "temperatureRange": {
-                "nominal": 25
+              "conditions": {
+                "supplyVoltage": {
+                  "nominal": 30
+                },
+                "temperatureRange": {
+                  "nominal": 25
+                }
               }
             },
             {
@@ -51,11 +53,13 @@
                 "nominal": 0.0007,
                 "maximum": 0.0012
               },
-              "supplyVoltage": {
-                "nominal": 5
-              },
-              "temperatureRange": {
-                "nominal": 25
+              "conditions": {
+                "supplyVoltage": {
+                  "nominal": 5
+                },
+                "temperatureRange": {
+                  "nominal": 25
+                }
               }
             }
           ]

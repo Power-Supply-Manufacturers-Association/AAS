@@ -33,39 +33,53 @@
           "inputCapacitance": 4e-12,
           "outputLevels": [
             {
-              "supplyVoltage": 2.7,
-              "outputCurrent": -0.008,
-              "highLevel": 2.4
+              "highLevel": 2.4,
+              "conditions": {
+                "supplyVoltage": 2.7,
+                "outputCurrent": -0.008
+              }
             },
             {
-              "supplyVoltage": 2.7,
-              "outputCurrent": 0.0001,
-              "lowLevel": 0.2
+              "lowLevel": 0.2,
+              "conditions": {
+                "supplyVoltage": 2.7,
+                "outputCurrent": 0.0001
+              }
             },
             {
-              "supplyVoltage": 2.7,
-              "outputCurrent": 0.024,
-              "lowLevel": 0.5
+              "lowLevel": 0.5,
+              "conditions": {
+                "supplyVoltage": 2.7,
+                "outputCurrent": 0.024
+              }
             },
             {
-              "supplyVoltage": 3.0,
-              "outputCurrent": -0.032,
-              "highLevel": 2.0
+              "highLevel": 2.0,
+              "conditions": {
+                "supplyVoltage": 3.0,
+                "outputCurrent": -0.032
+              }
             },
             {
-              "supplyVoltage": 3.0,
-              "outputCurrent": 0.016,
-              "lowLevel": 0.4
+              "lowLevel": 0.4,
+              "conditions": {
+                "supplyVoltage": 3.0,
+                "outputCurrent": 0.016
+              }
             },
             {
-              "supplyVoltage": 3.0,
-              "outputCurrent": 0.032,
-              "lowLevel": 0.5
+              "lowLevel": 0.5,
+              "conditions": {
+                "supplyVoltage": 3.0,
+                "outputCurrent": 0.032
+              }
             },
             {
-              "supplyVoltage": 3.0,
-              "outputCurrent": 0.064,
-              "lowLevel": 0.55
+              "lowLevel": 0.55,
+              "conditions": {
+                "supplyVoltage": 3.0,
+                "outputCurrent": 0.064
+              }
             }
           ],
           "busHold": true

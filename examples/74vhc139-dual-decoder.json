@@ -33,32 +33,40 @@
           },
           "inputThresholds": [
             {
-              "supplyVoltage": 2.0,
               "inputHigh": 1.5,
-              "inputLow": 0.5
+              "inputLow": 0.5,
+              "conditions": {
+                "supplyVoltage": 2.0
+              }
             },
             {
-              "supplyVoltage": 3.0,
               "inputHighRatio": 0.7,
-              "inputLowRatio": 0.3
+              "inputLowRatio": 0.3,
+              "conditions": {
+                "supplyVoltage": 3.0
+              }
             },
             {
-              "supplyVoltage": 5.5,
               "inputHighRatio": 0.7,
-              "inputLowRatio": 0.3
+              "inputLowRatio": 0.3,
+              "conditions": {
+                "supplyVoltage": 5.5
+              }
             }
           ],
           "propagationDelays": [
             {
-              "supplyVoltage": 3.3,
-              "loadCapacitance": 1.5e-11,
               "delay": {
                 "minimum": 1e-09,
                 "maximum": 1.3e-08
               },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 1.5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             }
           ]

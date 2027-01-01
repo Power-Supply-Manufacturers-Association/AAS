@@ -1,0 +1,227 @@
+{
+  "inputs": {
+    "designRequirements": {
+      "name": "dual 1-of-4 decoder, 2.0-5.5 V supply",
+      "deviceType": "logicGate",
+      "minimumChannels": 2,
+      "supplyVoltage": {
+        "minimum": 2.0,
+        "maximum": 5.5
+      }
+    }
+  },
+  "logicGate": {
+    "manufacturerInfo": {
+      "name": "onsemi",
+      "reference": "74VHC139",
+      "datasheetUrl": "https://www.onsemi.com/download/data-sheet/pdf/74vhc139-d.pdf",
+      "description": "Dual 2-to-4 Decoder/Demultiplexer",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "74VHC139"
+        },
+        "electrical": {
+          "function": "decoder",
+          "inputStage": "standard",
+          "outputStage": "pushPull",
+          "gateCount": 2,
+          "inputsPerGate": 2,
+          "outputsPerGate": 4,
+          "supplyVoltage": {
+            "minimum": 2.0,
+            "maximum": 5.5
+          },
+          "inputThresholds": [
+            {
+              "inputHigh": 1.5,
+              "inputLow": 0.5,
+              "conditions": {
+                "supplyVoltage": 2.0
+              }
+            },
+            {
+              "inputHighRatio": 0.7,
+              "inputLowRatio": 0.3,
+              "conditions": {
+                "supplyVoltage": 3.0
+              }
+            },
+            {
+              "inputHighRatio": 0.7,
+              "inputLowRatio": 0.3,
+              "conditions": {
+                "supplyVoltage": 5.5
+              }
+            }
+          ],
+          "propagationDelays": [
+            {
+              "path": {
+                "input": "address"
+              },
+              "delay": {
+                "minimum": 1e-09,
+                "maximum": 1.3e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 1.5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "address"
+              },
+              "delay": {
+                "minimum": 1e-09,
+                "maximum": 1.65e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "address"
+              },
+              "delay": {
+                "minimum": 1e-09,
+                "maximum": 8.5e-09
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 1.5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "address"
+              },
+              "delay": {
+                "minimum": 1e-09,
+                "maximum": 1.05e-08
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable"
+              },
+              "delay": {
+                "minimum": 1e-09,
+                "maximum": 1.1e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 1.5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable"
+              },
+              "delay": {
+                "minimum": 1e-09,
+                "maximum": 1.45e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable"
+              },
+              "delay": {
+                "minimum": 1e-09,
+                "maximum": 7.5e-09
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 1.5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable"
+              },
+              "delay": {
+                "minimum": 1e-09,
+                "maximum": 9.5e-09
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            }
+          ]
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "minimum": -40,
+            "maximum": 85
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "onsemi datasheet 74VHC139/D",
+            "sourceUrl": "https://www.onsemi.com/download/data-sheet/pdf/74vhc139-d.pdf",
+            "retrievedDate": "2026-12-29",
+            "fields": [
+              "manufacturerInfo.datasheetInfo",
+              "manufacturerInfo.description",
+              "manufacturerInfo.orderableCodes"
+            ]
+          }
+        ]
+      },
+      "orderableCodes": [
+        {
+          "code": "74VHC139MX"
+        },
+        {
+          "code": "74VHC139MTCX"
+        }
+      ]
+    }
+  },
+  "outputs": []
+}

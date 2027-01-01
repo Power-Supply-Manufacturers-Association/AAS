@@ -454,16 +454,12 @@
                 }
             }
         },
-        "onResistancePoint": {
-            "title": "onResistancePoint",
-            "description": "On-resistance at one printed supply voltage and / or temperature: one datasheet row. At least one of the two conditions is stated; a figure with no condition is the scalar onResistance.",
+        "analogTestConditions": {
+            "title": "analogTestConditions",
+            "description": "The printed test conditions of one datasheet row of a switch or multiplexer (on-resistance, off leakage, off-isolation, crosstalk, bandwidth) or of a whole-package supply current. Each row type refuses the conditions that mean nothing for it: signalVoltage belongs to on-resistance rows, frequency to off-isolation and crosstalk rows. Only what the row prints.",
             "type": "object",
             "additionalProperties": false,
             "properties": {
-                "resistance": {
-                    "description": "On-resistance R_ON of the row, in Ohm: Typ column is nominal, Max column is maximum.",
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
-                },
                 "supplyVoltage": {
                     "description": "Supply voltage the row is specified at, in V, counted as the supply block counts it: the total (V+)-(V-). A single printed value is nominal (V_CC = 2.7 V: nominal 2.7; +/-15 V: nominal 30); a printed range is minimum / maximum (V_CC = 2.7 V to 3.6 V).",
                     "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
@@ -472,30 +468,59 @@
                     "description": "True when the row is specified on bipolar (+/-) supplies, false on a single rail. Stated only together with supplyVoltage, and needed only for a part with both kinds of table (+/-5 V and +10 V have the same total).",
                     "type": "boolean"
                 },
+                "signalVoltage": {
+                    "description": "Voltage on the switch input (the analog signal pin, not the control input) the row is specified at, in V to ground: a single printed value is nominal (V_IN = 2.4 V: nominal 2.4; V_IN = 0 V: nominal 0), a printed range is minimum / maximum. Sheets name it V_IN, V_S, V_IS, V_COM or V_D. A second condition of the row: the supply voltage or the temperature is still stated, because the same signal voltage gives another resistance at another supply.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "frequency": {
+                    "description": "Signal frequency the row is specified at, in Hz.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
                 "temperatureRange": {
                     "description": "Ambient temperature the row is guaranteed at, in degC: a single-temperature column is nominal (T_A = 25 degC: nominal 25), a range column is minimum / maximum (T_A = -40 degC to +85 degC).",
                     "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
                 }
             },
-            "required": [
-                "resistance"
-            ],
             "dependentRequired": {
                 "dualSupply": [
                     "supplyVoltage"
                 ]
-            },
-            "anyOf": [
-                {
-                    "required": [
-                        "supplyVoltage"
-                    ]
+            }
+        },
+        "onResistancePoint": {
+            "title": "onResistancePoint",
+            "description": "On-resistance at one printed supply voltage and / or temperature, and at one switch input voltage where the sheet prints it: one datasheet row. At least the supply voltage or the temperature is stated; a figure with no condition is the scalar onResistance.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "resistance": {
+                    "description": "On-resistance R_ON of the row, in Ohm: Typ column is nominal, Max column is maximum.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
                 },
-                {
-                    "required": [
-                        "temperatureRange"
+                "conditions": {
+                    "description": "The supply voltage and / or the temperature of the row, at least one of the two; and the switch input voltage where the row prints it.",
+                    "$ref": "#/$defs/analogTestConditions",
+                    "properties": {
+                        "frequency": false
+                    },
+                    "anyOf": [
+                        {
+                            "required": [
+                                "supplyVoltage"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "temperatureRange"
+                            ]
+                        }
                     ]
                 }
+            },
+            "required": [
+                "resistance",
+                "conditions"
             ]
         },
         "offLeakageCurrentPoint": {
@@ -508,38 +533,30 @@
                     "description": "OFF-state leakage current of the row, in A, as a magnitude: Typ column is nominal, a +/- limit is maximum.",
                     "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
                 },
-                "supplyVoltage": {
-                    "description": "Supply voltage the row is specified at, in V, counted as the supply block counts it: the total (V+)-(V-). A single printed value is nominal (V_CC = 2.7 V: nominal 2.7; +/-15 V: nominal 30); a printed range is minimum / maximum (V_CC = 2.7 V to 3.6 V).",
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
-                },
-                "dualSupply": {
-                    "description": "True when the row is specified on bipolar (+/-) supplies, false on a single rail. Stated only together with supplyVoltage, and needed only for a part with both kinds of table (+/-5 V and +10 V have the same total).",
-                    "type": "boolean"
-                },
-                "temperatureRange": {
-                    "description": "Ambient temperature the row is guaranteed at, in degC: a single-temperature column is nominal (T_A = 25 degC: nominal 25), a range column is minimum / maximum (T_A = -40 degC to +85 degC).",
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                "conditions": {
+                    "description": "The supply voltage and / or the temperature of the row; at least one of the two.",
+                    "$ref": "#/$defs/analogTestConditions",
+                    "properties": {
+                        "signalVoltage": false,
+                        "frequency": false
+                    },
+                    "anyOf": [
+                        {
+                            "required": [
+                                "supplyVoltage"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "temperatureRange"
+                            ]
+                        }
+                    ]
                 }
             },
             "required": [
-                "current"
-            ],
-            "dependentRequired": {
-                "dualSupply": [
-                    "supplyVoltage"
-                ]
-            },
-            "anyOf": [
-                {
-                    "required": [
-                        "supplyVoltage"
-                    ]
-                },
-                {
-                    "required": [
-                        "temperatureRange"
-                    ]
-                }
+                "current",
+                "conditions"
             ]
         },
         "offIsolationPoint": {
@@ -552,33 +569,21 @@
                     "description": "Off-isolation of the row, in dB, signed as printed (-60 dB is stored as -60): Typ column is nominal.",
                     "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
                 },
-                "frequency": {
-                    "description": "Signal frequency the row is specified at, in Hz.",
-                    "type": "number",
-                    "exclusiveMinimum": 0
-                },
-                "supplyVoltage": {
-                    "description": "Supply voltage the row is specified at, in V, counted as the supply block counts it: the total (V+)-(V-). A single printed value is nominal (V_CC = 2.7 V: nominal 2.7; +/-15 V: nominal 30); a printed range is minimum / maximum (V_CC = 2.7 V to 3.6 V).",
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
-                },
-                "dualSupply": {
-                    "description": "True when the row is specified on bipolar (+/-) supplies, false on a single rail. Stated only together with supplyVoltage, and needed only for a part with both kinds of table (+/-5 V and +10 V have the same total).",
-                    "type": "boolean"
-                },
-                "temperatureRange": {
-                    "description": "Ambient temperature the row is guaranteed at, in degC: a single-temperature column is nominal (T_A = 25 degC: nominal 25), a range column is minimum / maximum (T_A = -40 degC to +85 degC).",
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                "conditions": {
+                    "description": "The signal frequency of the row, always stated; supply voltage and temperature where the row prints them.",
+                    "$ref": "#/$defs/analogTestConditions",
+                    "properties": {
+                        "signalVoltage": false
+                    },
+                    "required": [
+                        "frequency"
+                    ]
                 }
             },
             "required": [
                 "isolation",
-                "frequency"
-            ],
-            "dependentRequired": {
-                "dualSupply": [
-                    "supplyVoltage"
-                ]
-            }
+                "conditions"
+            ]
         },
         "crosstalkPoint": {
             "title": "crosstalkPoint",
@@ -590,33 +595,21 @@
                     "description": "Crosstalk of the row, in dB, signed as printed (-60 dB is stored as -60): Typ column is nominal.",
                     "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
                 },
-                "frequency": {
-                    "description": "Signal frequency the row is specified at, in Hz.",
-                    "type": "number",
-                    "exclusiveMinimum": 0
-                },
-                "supplyVoltage": {
-                    "description": "Supply voltage the row is specified at, in V, counted as the supply block counts it: the total (V+)-(V-). A single printed value is nominal (V_CC = 2.7 V: nominal 2.7; +/-15 V: nominal 30); a printed range is minimum / maximum (V_CC = 2.7 V to 3.6 V).",
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
-                },
-                "dualSupply": {
-                    "description": "True when the row is specified on bipolar (+/-) supplies, false on a single rail. Stated only together with supplyVoltage, and needed only for a part with both kinds of table (+/-5 V and +10 V have the same total).",
-                    "type": "boolean"
-                },
-                "temperatureRange": {
-                    "description": "Ambient temperature the row is guaranteed at, in degC: a single-temperature column is nominal (T_A = 25 degC: nominal 25), a range column is minimum / maximum (T_A = -40 degC to +85 degC).",
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                "conditions": {
+                    "description": "The signal frequency of the row, always stated; supply voltage and temperature where the row prints them.",
+                    "$ref": "#/$defs/analogTestConditions",
+                    "properties": {
+                        "signalVoltage": false
+                    },
+                    "required": [
+                        "frequency"
+                    ]
                 }
             },
             "required": [
                 "crosstalk",
-                "frequency"
-            ],
-            "dependentRequired": {
-                "dualSupply": [
-                    "supplyVoltage"
-                ]
-            }
+                "conditions"
+            ]
         },
         "bandwidthPoint": {
             "title": "bandwidthPoint",
@@ -628,38 +621,30 @@
                     "description": "-3 dB bandwidth of the row, in Hz, in the column the sheet prints it under (Typ is nominal, Min is minimum, Max is maximum).",
                     "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
                 },
-                "supplyVoltage": {
-                    "description": "Supply voltage the row is specified at, in V, counted as the supply block counts it: the total (V+)-(V-). A single printed value is nominal (V_CC = 2.7 V: nominal 2.7; +/-15 V: nominal 30); a printed range is minimum / maximum (V_CC = 2.7 V to 3.6 V).",
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
-                },
-                "dualSupply": {
-                    "description": "True when the row is specified on bipolar (+/-) supplies, false on a single rail. Stated only together with supplyVoltage, and needed only for a part with both kinds of table (+/-5 V and +10 V have the same total).",
-                    "type": "boolean"
-                },
-                "temperatureRange": {
-                    "description": "Ambient temperature the row is guaranteed at, in degC: a single-temperature column is nominal (T_A = 25 degC: nominal 25), a range column is minimum / maximum (T_A = -40 degC to +85 degC).",
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                "conditions": {
+                    "description": "The supply voltage and / or the temperature of the row; at least one of the two.",
+                    "$ref": "#/$defs/analogTestConditions",
+                    "properties": {
+                        "signalVoltage": false,
+                        "frequency": false
+                    },
+                    "anyOf": [
+                        {
+                            "required": [
+                                "supplyVoltage"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "temperatureRange"
+                            ]
+                        }
+                    ]
                 }
             },
             "required": [
-                "bandwidth"
-            ],
-            "dependentRequired": {
-                "dualSupply": [
-                    "supplyVoltage"
-                ]
-            },
-            "anyOf": [
-                {
-                    "required": [
-                        "supplyVoltage"
-                    ]
-                },
-                {
-                    "required": [
-                        "temperatureRange"
-                    ]
-                }
+                "bandwidth",
+                "conditions"
             ]
         },
         "supplyCurrentPoint": {
@@ -672,38 +657,30 @@
                     "description": "Supply current of the whole package in the row, in A, no load: Typ column is nominal, Max column is maximum.",
                     "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
                 },
-                "supplyVoltage": {
-                    "description": "Supply voltage the row is specified at, in V, counted as the supply block counts it: the total (V+)-(V-). A single printed value is nominal (V_CC = 2.7 V: nominal 2.7; +/-15 V: nominal 30); a printed range is minimum / maximum (V_CC = 2.7 V to 3.6 V).",
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
-                },
-                "dualSupply": {
-                    "description": "True when the row is specified on bipolar (+/-) supplies, false on a single rail. Stated only together with supplyVoltage, and needed only for a part with both kinds of table (+/-5 V and +10 V have the same total).",
-                    "type": "boolean"
-                },
-                "temperatureRange": {
-                    "description": "Ambient temperature the row is guaranteed at, in degC: a single-temperature column is nominal (T_A = 25 degC: nominal 25), a range column is minimum / maximum (T_A = -40 degC to +85 degC).",
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                "conditions": {
+                    "description": "The supply voltage and / or the temperature of the row; at least one of the two.",
+                    "$ref": "#/$defs/analogTestConditions",
+                    "properties": {
+                        "signalVoltage": false,
+                        "frequency": false
+                    },
+                    "anyOf": [
+                        {
+                            "required": [
+                                "supplyVoltage"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "temperatureRange"
+                            ]
+                        }
+                    ]
                 }
             },
             "required": [
-                "current"
-            ],
-            "dependentRequired": {
-                "dualSupply": [
-                    "supplyVoltage"
-                ]
-            },
-            "anyOf": [
-                {
-                    "required": [
-                        "supplyVoltage"
-                    ]
-                },
-                {
-                    "required": [
-                        "temperatureRange"
-                    ]
-                }
+                "current",
+                "conditions"
             ]
         },
         "converterDynamics": {

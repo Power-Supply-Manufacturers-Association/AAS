@@ -1,0 +1,644 @@
+{
+  "inputs": {
+    "designRequirements": {
+      "name": "1-of-8 decoder, 2.0-6.0 V supply",
+      "deviceType": "logicGate",
+      "minimumChannels": 1,
+      "supplyVoltage": {
+        "minimum": 2.0,
+        "maximum": 6.0
+      }
+    }
+  },
+  "logicGate": {
+    "manufacturerInfo": {
+      "name": "onsemi",
+      "reference": "74AC138",
+      "datasheetUrl": "https://www.onsemi.com/download/data-sheet/pdf/74act138-d.pdf",
+      "description": "1-of-8 Decoder/Demultiplexer",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "74AC138"
+        },
+        "electrical": {
+          "function": "decoder",
+          "inputStage": "standard",
+          "outputStage": "pushPull",
+          "gateCount": 1,
+          "inputsPerGate": 3,
+          "outputsPerGate": 8,
+          "logicSeries": "AC",
+          "supplyVoltage": {
+            "minimum": 2.0,
+            "maximum": 6.0
+          },
+          "supplyCurrent": 4e-05,
+          "inputCapacitance": 4.5e-12,
+          "inputThresholds": [
+            {
+              "inputHigh": 2.1,
+              "inputLow": 0.9,
+              "conditions": {
+                "supplyVoltage": 3.0
+              }
+            },
+            {
+              "inputHigh": 3.15,
+              "inputLow": 1.35,
+              "conditions": {
+                "supplyVoltage": 4.5
+              }
+            },
+            {
+              "inputHigh": 3.85,
+              "inputLow": 1.65,
+              "conditions": {
+                "supplyVoltage": 5.5
+              }
+            }
+          ],
+          "outputLevels": [
+            {
+              "highLevel": 2.9,
+              "conditions": {
+                "supplyVoltage": 3.0,
+                "outputCurrent": -5e-05
+              }
+            },
+            {
+              "highLevel": 2.46,
+              "conditions": {
+                "supplyVoltage": 3.0,
+                "outputCurrent": -0.012
+              }
+            },
+            {
+              "lowLevel": 0.1,
+              "conditions": {
+                "supplyVoltage": 3.0,
+                "outputCurrent": 5e-05
+              }
+            },
+            {
+              "lowLevel": 0.44,
+              "conditions": {
+                "supplyVoltage": 3.0,
+                "outputCurrent": 0.012
+              }
+            },
+            {
+              "highLevel": 4.4,
+              "conditions": {
+                "supplyVoltage": 4.5,
+                "outputCurrent": -5e-05
+              }
+            },
+            {
+              "highLevel": 3.76,
+              "conditions": {
+                "supplyVoltage": 4.5,
+                "outputCurrent": -0.024
+              }
+            },
+            {
+              "lowLevel": 0.1,
+              "conditions": {
+                "supplyVoltage": 4.5,
+                "outputCurrent": 5e-05
+              }
+            },
+            {
+              "lowLevel": 0.44,
+              "conditions": {
+                "supplyVoltage": 4.5,
+                "outputCurrent": 0.024
+              }
+            },
+            {
+              "highLevel": 5.4,
+              "conditions": {
+                "supplyVoltage": 5.5,
+                "outputCurrent": -5e-05
+              }
+            },
+            {
+              "highLevel": 4.76,
+              "conditions": {
+                "supplyVoltage": 5.5,
+                "outputCurrent": -0.024
+              }
+            },
+            {
+              "lowLevel": 0.1,
+              "conditions": {
+                "supplyVoltage": 5.5,
+                "outputCurrent": 5e-05
+              }
+            },
+            {
+              "lowLevel": 0.44,
+              "conditions": {
+                "supplyVoltage": 5.5,
+                "outputCurrent": 0.024
+              }
+            }
+          ],
+          "propagationDelays": [
+            {
+              "path": {
+                "input": "address",
+                "outputTransition": "lowToHigh"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "nominal": 8.5e-09,
+                "maximum": 1.3e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "nominal": 25
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "address",
+                "outputTransition": "lowToHigh"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "maximum": 1.5e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "address",
+                "outputTransition": "lowToHigh"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "nominal": 6.5e-09,
+                "maximum": 9.5e-09
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "nominal": 25
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "address",
+                "outputTransition": "lowToHigh"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "maximum": 1.05e-08
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "address",
+                "outputTransition": "highToLow"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "nominal": 8e-09,
+                "maximum": 1.25e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "nominal": 25
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "address",
+                "outputTransition": "highToLow"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "maximum": 1.4e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "address",
+                "outputTransition": "highToLow"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "nominal": 6e-09,
+                "maximum": 9e-09
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "nominal": 25
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "address",
+                "outputTransition": "highToLow"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "maximum": 1.05e-08
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeLow",
+                "outputTransition": "lowToHigh"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "nominal": 1.1e-08,
+                "maximum": 1.5e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "nominal": 25
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeLow",
+                "outputTransition": "lowToHigh"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "maximum": 1.6e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeLow",
+                "outputTransition": "lowToHigh"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "nominal": 8e-09,
+                "maximum": 1.1e-08
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "nominal": 25
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeLow",
+                "outputTransition": "lowToHigh"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "maximum": 1.2e-08
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeLow",
+                "outputTransition": "highToLow"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "nominal": 9.5e-09,
+                "maximum": 1.35e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "nominal": 25
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeLow",
+                "outputTransition": "highToLow"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "maximum": 1.5e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeLow",
+                "outputTransition": "highToLow"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "nominal": 7e-09,
+                "maximum": 9.5e-09
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "nominal": 25
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeLow",
+                "outputTransition": "highToLow"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "maximum": 1.05e-08
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeHigh",
+                "outputTransition": "lowToHigh"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "nominal": 1.1e-08,
+                "maximum": 1.55e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "nominal": 25
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeHigh",
+                "outputTransition": "lowToHigh"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "maximum": 1.65e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeHigh",
+                "outputTransition": "lowToHigh"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "nominal": 8e-09,
+                "maximum": 1.1e-08
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "nominal": 25
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeHigh",
+                "outputTransition": "lowToHigh"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "maximum": 1.25e-08
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeHigh",
+                "outputTransition": "highToLow"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "nominal": 8.5e-09,
+                "maximum": 1.3e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "nominal": 25
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeHigh",
+                "outputTransition": "highToLow"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "maximum": 1.4e-08
+              },
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeHigh",
+                "outputTransition": "highToLow"
+              },
+              "delay": {
+                "minimum": 1.5e-09,
+                "nominal": 6e-09,
+                "maximum": 8e-09
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "nominal": 25
+                }
+              }
+            },
+            {
+              "path": {
+                "input": "enable",
+                "enablePolarity": "activeHigh",
+                "outputTransition": "highToLow"
+              },
+              "delay": {
+                "minimum": 1e-09,
+                "maximum": 9.5e-09
+              },
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
+              }
+            }
+          ]
+        },
+        "thermal": {
+          "operatingTemperature": {
+            "minimum": -40,
+            "maximum": 85
+          },
+          "storageTemperature": {
+            "minimum": -65,
+            "maximum": 150
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "onsemi datasheet 74ACT138/D Rev. 2",
+            "sourceUrl": "https://www.onsemi.com/download/data-sheet/pdf/74act138-d.pdf",
+            "retrievedDate": "2026-12-29",
+            "fields": [
+              "manufacturerInfo.datasheetInfo",
+              "manufacturerInfo.orderableCodes",
+              "manufacturerInfo.description"
+            ]
+          }
+        ]
+      },
+      "orderableCodes": [
+        {
+          "code": "74AC138MTCX",
+          "package": "TSSOP-16",
+          "packing": "tube",
+          "quantity": 96
+        },
+        {
+          "code": "74AC138SC",
+          "package": "SOIC-16",
+          "packing": "tube",
+          "quantity": 48
+        },
+        {
+          "code": "74AC138SCX",
+          "package": "SOIC-16",
+          "packing": "tape-and-reel",
+          "quantity": 2500
+        }
+      ]
+    }
+  },
+  "outputs": []
+}

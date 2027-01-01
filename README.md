@@ -24,7 +24,7 @@ AAS is the home for **domain-agnostic analog building blocks**:
 | `analogInputOutput` | AD7569 / AD7669 (analog I/O system), AD5590 (analog I/O port), AD7294 (monitor and control): an ADC and DACs in one package |
 | `digitalPotentiometer` | AD5160, MCP41xx, TPL0401, DS1809 |
 | `digitalIsolator` | ISO7741, ADuM1401, Si8641, ISOW7741 (isoPower), ISO1042 (isolated CAN) |
-| `logicGate` | SN74LVC1G17 (Schmitt buffer), SN74AHC1G04, 74HC00, SN74LVC1T45 (level shifter); FXL4TD245 (dual-supply translator, rows keyed by side); 74VHC139 (decoder); NC7SZU04 (unbuffered inverter); 74LVTH16373 (bus-hold latch) |
+| `logicGate` | SN74LVC1G17 (Schmitt buffer), SN74AHC1G04, 74HC00, SN74LVC1T45 (level shifter); FXL4TD245 (dual-supply translator, both rails in one levelShifting block); 74VHC139 (decoder); NC7SZU04 (unbuffered inverter); 74LVTH16373 (bus-hold latch) |
 | `currentSensor` | ACS724, TMCS1100, MLX91220, LEM LA 55-P (closed-loop transducer) |
 
 Isolated amplifiers and isolated delta-sigma modulators / ADCs (AMC1301, AMC1306, AD7403, ADuM7701) are `differenceAmplifier` / `adc` carrying `electrical.isolation`, the shared PEAS `isolationRating` block that digital isolators, current sensors and CTAS isolated controllers also use.

@@ -33,142 +33,180 @@
           "inputCapacitance": 4.5e-12,
           "outputLevels": [
             {
-              "supplyVoltage": 1.65,
-              "outputCurrent": -0.004,
-              "highLevel": 1.29
+              "highLevel": 1.29,
+              "conditions": {
+                "supplyVoltage": 1.65,
+                "outputCurrent": -0.004
+              }
             },
             {
-              "supplyVoltage": 1.65,
-              "outputCurrent": 0.004,
-              "lowLevel": 0.24
+              "lowLevel": 0.24,
+              "conditions": {
+                "supplyVoltage": 1.65,
+                "outputCurrent": 0.004
+              }
             },
             {
-              "supplyVoltage": 2.3,
-              "outputCurrent": -0.008,
-              "highLevel": 1.9
+              "highLevel": 1.9,
+              "conditions": {
+                "supplyVoltage": 2.3,
+                "outputCurrent": -0.008
+              }
             },
             {
-              "supplyVoltage": 2.3,
-              "outputCurrent": 0.008,
-              "lowLevel": 0.3
+              "lowLevel": 0.3,
+              "conditions": {
+                "supplyVoltage": 2.3,
+                "outputCurrent": 0.008
+              }
             },
             {
-              "supplyVoltage": 2.7,
-              "outputCurrent": -0.012,
-              "highLevel": 2.2
+              "highLevel": 2.2,
+              "conditions": {
+                "supplyVoltage": 2.7,
+                "outputCurrent": -0.012
+              }
             },
             {
-              "supplyVoltage": 2.7,
-              "outputCurrent": 0.012,
-              "lowLevel": 0.4
+              "lowLevel": 0.4,
+              "conditions": {
+                "supplyVoltage": 2.7,
+                "outputCurrent": 0.012
+              }
             },
             {
-              "supplyVoltage": 3.0,
-              "outputCurrent": -0.016,
-              "highLevel": 2.4
+              "highLevel": 2.4,
+              "conditions": {
+                "supplyVoltage": 3.0,
+                "outputCurrent": -0.016
+              }
             },
             {
-              "supplyVoltage": 3.0,
-              "outputCurrent": -0.024,
-              "highLevel": 2.3
+              "highLevel": 2.3,
+              "conditions": {
+                "supplyVoltage": 3.0,
+                "outputCurrent": -0.024
+              }
             },
             {
-              "supplyVoltage": 3.0,
-              "outputCurrent": 0.016,
-              "lowLevel": 0.4
+              "lowLevel": 0.4,
+              "conditions": {
+                "supplyVoltage": 3.0,
+                "outputCurrent": 0.016
+              }
             },
             {
-              "supplyVoltage": 3.0,
-              "outputCurrent": 0.024,
-              "lowLevel": 0.55
+              "lowLevel": 0.55,
+              "conditions": {
+                "supplyVoltage": 3.0,
+                "outputCurrent": 0.024
+              }
             },
             {
-              "supplyVoltage": 4.5,
-              "outputCurrent": -0.032,
-              "highLevel": 3.8
+              "highLevel": 3.8,
+              "conditions": {
+                "supplyVoltage": 4.5,
+                "outputCurrent": -0.032
+              }
             },
             {
-              "supplyVoltage": 4.5,
-              "outputCurrent": 0.032,
-              "lowLevel": 0.55
+              "lowLevel": 0.55,
+              "conditions": {
+                "supplyVoltage": 4.5,
+                "outputCurrent": 0.032
+              }
             }
           ],
           "propagationDelays": [
             {
-              "supplyVoltage": 1.65,
-              "loadCapacitance": 1.5e-11,
               "delay": {
                 "maximum": 1.21e-08
               },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltage": 1.65,
+                "loadCapacitance": 1.5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             },
             {
-              "supplyVoltage": 1.8,
-              "loadCapacitance": 1.5e-11,
               "delay": {
                 "maximum": 9e-09
               },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltage": 1.8,
+                "loadCapacitance": 1.5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             },
             {
-              "supplyVoltage": 2.5,
-              "loadCapacitance": 1.5e-11,
               "delay": {
                 "maximum": 6.5e-09
               },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltage": 2.5,
+                "loadCapacitance": 1.5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             },
             {
-              "supplyVoltage": 3.3,
-              "loadCapacitance": 1.5e-11,
               "delay": {
                 "maximum": 4.8e-09
               },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 1.5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             },
             {
-              "supplyVoltage": 3.3,
-              "loadCapacitance": 5e-11,
               "delay": {
                 "maximum": 6.5e-09
               },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltage": 3.3,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             },
             {
-              "supplyVoltage": 5.0,
-              "loadCapacitance": 1.5e-11,
               "delay": {
                 "maximum": 4.1e-09
               },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 1.5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             },
             {
-              "supplyVoltage": 5.0,
-              "loadCapacitance": 5e-11,
               "delay": {
                 "maximum": 5.5e-09
               },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltage": 5.0,
+                "loadCapacitance": 5e-11,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             }
           ],

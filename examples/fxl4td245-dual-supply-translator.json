@@ -21,192 +21,256 @@
           "outputStage": "threeState",
           "gateCount": 4,
           "inputsPerGate": 1,
-          "supplyVoltageA": {
-            "minimum": 1.1,
-            "maximum": 3.6
+          "levelShifting": {
+            "sideA": {
+              "supplyVoltage": {
+                "minimum": 1.1,
+                "maximum": 3.6
+              },
+              "supplyCurrent": 2e-05
+            },
+            "sideB": {
+              "supplyVoltage": {
+                "minimum": 1.1,
+                "maximum": 3.6
+              },
+              "supplyCurrent": 2e-05
+            },
+            "supplyRelation": "independent",
+            "directionControl": "directionPin",
+            "controlInputSupply": "A"
           },
-          "supplyVoltageB": {
-            "minimum": 1.1,
-            "maximum": 3.6
-          },
-          "supplyRelation": "independent",
-          "directionControl": "directionPin",
-          "controlInputSupply": "A",
           "inputThresholds": [
             {
-              "supplyVoltageA": 2.7,
               "port": "A",
               "inputHigh": 2.0,
-              "inputLow": 0.8
+              "inputLow": 0.8,
+              "conditions": {
+                "supplyVoltageA": 2.7
+              }
             },
             {
-              "supplyVoltageA": 3.6,
               "port": "A",
               "inputHigh": 2.0,
-              "inputLow": 0.8
+              "inputLow": 0.8,
+              "conditions": {
+                "supplyVoltageA": 3.6
+              }
             },
             {
-              "supplyVoltageA": 1.65,
               "port": "A",
-              "inputHighRatio": 0.65
+              "inputHighRatio": 0.65,
+              "conditions": {
+                "supplyVoltageA": 1.65
+              }
             },
             {
-              "supplyVoltageA": 2.3,
               "port": "A",
-              "inputHighRatio": 0.65
+              "inputHighRatio": 0.65,
+              "conditions": {
+                "supplyVoltageA": 2.3
+              }
             },
             {
-              "supplyVoltageB": 2.7,
               "port": "B",
               "inputHigh": 2.0,
-              "inputLow": 0.8
+              "inputLow": 0.8,
+              "conditions": {
+                "supplyVoltageB": 2.7
+              }
             },
             {
-              "supplyVoltageB": 3.6,
               "port": "B",
               "inputHigh": 2.0,
-              "inputLow": 0.8
+              "inputLow": 0.8,
+              "conditions": {
+                "supplyVoltageB": 3.6
+              }
             },
             {
-              "supplyVoltageB": 1.65,
               "port": "B",
-              "inputHighRatio": 0.65
+              "inputHighRatio": 0.65,
+              "conditions": {
+                "supplyVoltageB": 1.65
+              }
             },
             {
-              "supplyVoltageB": 2.3,
               "port": "B",
-              "inputHighRatio": 0.65
+              "inputHighRatio": 0.65,
+              "conditions": {
+                "supplyVoltageB": 2.3
+              }
             },
             {
-              "supplyVoltageA": 2.7,
               "port": "control",
               "inputHigh": 2.0,
-              "inputLow": 0.8
+              "inputLow": 0.8,
+              "conditions": {
+                "supplyVoltageA": 2.7
+              }
             },
             {
-              "supplyVoltageA": 3.6,
               "port": "control",
               "inputHigh": 2.0,
-              "inputLow": 0.8
+              "inputLow": 0.8,
+              "conditions": {
+                "supplyVoltageA": 3.6
+              }
             },
             {
-              "supplyVoltageA": 1.65,
               "port": "control",
               "inputHighRatio": 0.65,
-              "inputLowRatio": 0.35
+              "inputLowRatio": 0.35,
+              "conditions": {
+                "supplyVoltageA": 1.65
+              }
             },
             {
-              "supplyVoltageA": 2.3,
               "port": "control",
               "inputHighRatio": 0.65,
-              "inputLowRatio": 0.35
+              "inputLowRatio": 0.35,
+              "conditions": {
+                "supplyVoltageA": 2.3
+              }
             }
           ],
           "outputLevels": [
             {
-              "supplyVoltageA": 2.7,
-              "supplyVoltageB": 2.7,
               "port": "A",
-              "outputCurrent": -0.012,
-              "highLevel": 2.2
+              "highLevel": 2.2,
+              "conditions": {
+                "supplyVoltageA": 2.7,
+                "supplyVoltageB": 2.7,
+                "outputCurrent": -0.012
+              }
             },
             {
-              "supplyVoltageA": 3.0,
-              "supplyVoltageB": 3.0,
               "port": "A",
-              "outputCurrent": -0.018,
-              "highLevel": 2.4
+              "highLevel": 2.4,
+              "conditions": {
+                "supplyVoltageA": 3.0,
+                "supplyVoltageB": 3.0,
+                "outputCurrent": -0.018
+              }
             },
             {
-              "supplyVoltageA": 2.7,
-              "supplyVoltageB": 2.7,
               "port": "A",
-              "outputCurrent": 0.012,
-              "lowLevel": 0.4
+              "lowLevel": 0.4,
+              "conditions": {
+                "supplyVoltageA": 2.7,
+                "supplyVoltageB": 2.7,
+                "outputCurrent": 0.012
+              }
             },
             {
-              "supplyVoltageA": 3.0,
-              "supplyVoltageB": 3.0,
               "port": "A",
-              "outputCurrent": 0.018,
-              "lowLevel": 0.4
+              "lowLevel": 0.4,
+              "conditions": {
+                "supplyVoltageA": 3.0,
+                "supplyVoltageB": 3.0,
+                "outputCurrent": 0.018
+              }
             },
             {
-              "supplyVoltageA": 2.7,
-              "supplyVoltageB": 2.7,
               "port": "B",
-              "outputCurrent": -0.012,
-              "highLevel": 2.2
+              "highLevel": 2.2,
+              "conditions": {
+                "supplyVoltageA": 2.7,
+                "supplyVoltageB": 2.7,
+                "outputCurrent": -0.012
+              }
             },
             {
-              "supplyVoltageA": 3.0,
-              "supplyVoltageB": 3.0,
               "port": "B",
-              "outputCurrent": -0.018,
-              "highLevel": 2.4
+              "highLevel": 2.4,
+              "conditions": {
+                "supplyVoltageA": 3.0,
+                "supplyVoltageB": 3.0,
+                "outputCurrent": -0.018
+              }
             },
             {
-              "supplyVoltageA": 2.7,
-              "supplyVoltageB": 2.7,
               "port": "B",
-              "outputCurrent": 0.012,
-              "lowLevel": 0.4
+              "lowLevel": 0.4,
+              "conditions": {
+                "supplyVoltageA": 2.7,
+                "supplyVoltageB": 2.7,
+                "outputCurrent": 0.012
+              }
             },
             {
-              "supplyVoltageA": 3.0,
-              "supplyVoltageB": 3.0,
               "port": "B",
-              "outputCurrent": 0.018,
-              "lowLevel": 0.4
+              "lowLevel": 0.4,
+              "conditions": {
+                "supplyVoltageA": 3.0,
+                "supplyVoltageB": 3.0,
+                "outputCurrent": 0.018
+              }
             }
           ],
           "propagationDelays": [
             {
-              "supplyVoltageA": 3.3,
-              "supplyVoltageB": 3.3,
-              "direction": "aToB",
+              "path": {
+                "direction": "aToB"
+              },
               "delay": {
                 "maximum": 3.5e-09
               },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltageA": 3.3,
+                "supplyVoltageB": 3.3,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             },
             {
-              "supplyVoltageA": 3.3,
-              "supplyVoltageB": 3.3,
-              "direction": "bToA",
+              "path": {
+                "direction": "bToA"
+              },
               "delay": {
                 "maximum": 3.5e-09
               },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltageA": 3.3,
+                "supplyVoltageB": 3.3,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             },
             {
-              "supplyVoltageA": 3.3,
-              "supplyVoltageB": 2.5,
-              "direction": "aToB",
+              "path": {
+                "direction": "aToB"
+              },
               "delay": {
                 "maximum": 3.9e-09
               },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltageA": 3.3,
+                "supplyVoltageB": 2.5,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             },
             {
-              "supplyVoltageA": 3.3,
-              "supplyVoltageB": 2.5,
-              "direction": "bToA",
+              "path": {
+                "direction": "bToA"
+              },
               "delay": {
                 "maximum": 3.8e-09
               },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltageA": 3.3,
+                "supplyVoltageB": 2.5,
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             }
           ]

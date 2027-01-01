@@ -27,12 +27,14 @@
               "current": {
                 "maximum": 6e-08
               },
-              "supplyVoltage": {
-                "nominal": 4.3
-              },
-              "temperatureRange": {
-                "minimum": -40,
-                "maximum": 85
+              "conditions": {
+                "supplyVoltage": {
+                  "nominal": 4.3
+                },
+                "temperatureRange": {
+                  "minimum": -40,
+                  "maximum": 85
+                }
               }
             }
           ],
@@ -41,10 +43,12 @@
               "isolation": {
                 "nominal": -60
               },
-              "frequency": 10000000.0,
-              "supplyVoltage": {
-                "minimum": 2.7,
-                "maximum": 3.6
+              "conditions": {
+                "supplyVoltage": {
+                  "minimum": 2.7,
+                  "maximum": 3.6
+                },
+                "frequency": 10000000.0
               }
             }
           ],
@@ -53,10 +57,12 @@
               "crosstalk": {
                 "nominal": -60
               },
-              "frequency": 10000000.0,
-              "supplyVoltage": {
-                "minimum": 2.7,
-                "maximum": 3.6
+              "conditions": {
+                "supplyVoltage": {
+                  "minimum": 2.7,
+                  "maximum": 3.6
+                },
+                "frequency": 10000000.0
               }
             }
           ],
@@ -65,9 +71,11 @@
               "bandwidth": {
                 "nominal": 475000000.0
               },
-              "supplyVoltage": {
-                "minimum": 2.7,
-                "maximum": 3.6
+              "conditions": {
+                "supplyVoltage": {
+                  "minimum": 2.7,
+                  "maximum": 3.6
+                }
               }
             }
           ]

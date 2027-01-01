@@ -40,7 +40,6 @@
                     "powerDownLeakage": 1e-05,
                     "inputThresholds": [
                         {
-                            "supplyVoltage": 1.65,
                             "positiveThreshold": {
                                 "minimum": 0.76,
                                 "maximum": 1.13
@@ -52,10 +51,12 @@
                             "hysteresis": {
                                 "minimum": 0.36,
                                 "maximum": 0.64
+                            },
+                            "conditions": {
+                                "supplyVoltage": 1.65
                             }
                         },
                         {
-                            "supplyVoltage": 2.3,
                             "positiveThreshold": {
                                 "minimum": 1.08,
                                 "maximum": 1.56
@@ -67,10 +68,12 @@
                             "hysteresis": {
                                 "minimum": 0.45,
                                 "maximum": 0.78
+                            },
+                            "conditions": {
+                                "supplyVoltage": 2.3
                             }
                         },
                         {
-                            "supplyVoltage": 3.0,
                             "positiveThreshold": {
                                 "minimum": 1.48,
                                 "maximum": 1.92
@@ -82,10 +85,12 @@
                             "hysteresis": {
                                 "minimum": 0.51,
                                 "maximum": 0.83
+                            },
+                            "conditions": {
+                                "supplyVoltage": 3.0
                             }
                         },
                         {
-                            "supplyVoltage": 4.5,
                             "positiveThreshold": {
                                 "minimum": 2.19,
                                 "maximum": 2.74
@@ -97,10 +102,12 @@
                             "hysteresis": {
                                 "minimum": 0.58,
                                 "maximum": 0.93
+                            },
+                            "conditions": {
+                                "supplyVoltage": 4.5
                             }
                         },
                         {
-                            "supplyVoltage": 5.5,
                             "positiveThreshold": {
                                 "minimum": 2.65,
                                 "maximum": 3.33
@@ -112,178 +119,225 @@
                             "hysteresis": {
                                 "minimum": 0.69,
                                 "maximum": 1.04
+                            },
+                            "conditions": {
+                                "supplyVoltage": 5.5
                             }
                         }
                     ],
                     "outputLevels": [
                         {
-                            "supplyVoltage": 1.65,
-                            "outputCurrent": -0.004,
-                            "highLevel": 1.2
+                            "highLevel": 1.2,
+                            "conditions": {
+                                "supplyVoltage": 1.65,
+                                "outputCurrent": -0.004
+                            }
                         },
                         {
-                            "supplyVoltage": 2.3,
-                            "outputCurrent": -0.008,
-                            "highLevel": 1.9
+                            "highLevel": 1.9,
+                            "conditions": {
+                                "supplyVoltage": 2.3,
+                                "outputCurrent": -0.008
+                            }
                         },
                         {
-                            "supplyVoltage": 3.0,
-                            "outputCurrent": -0.016,
-                            "highLevel": 2.4
+                            "highLevel": 2.4,
+                            "conditions": {
+                                "supplyVoltage": 3.0,
+                                "outputCurrent": -0.016
+                            }
                         },
                         {
-                            "supplyVoltage": 3.0,
-                            "outputCurrent": -0.024,
-                            "highLevel": 2.3
+                            "highLevel": 2.3,
+                            "conditions": {
+                                "supplyVoltage": 3.0,
+                                "outputCurrent": -0.024
+                            }
                         },
                         {
-                            "supplyVoltage": 4.5,
-                            "outputCurrent": -0.032,
-                            "highLevel": 3.8
+                            "highLevel": 3.8,
+                            "conditions": {
+                                "supplyVoltage": 4.5,
+                                "outputCurrent": -0.032
+                            }
                         },
                         {
-                            "supplyVoltage": 1.65,
-                            "outputCurrent": 0.004,
-                            "lowLevel": 0.45
+                            "lowLevel": 0.45,
+                            "conditions": {
+                                "supplyVoltage": 1.65,
+                                "outputCurrent": 0.004
+                            }
                         },
                         {
-                            "supplyVoltage": 2.3,
-                            "outputCurrent": 0.008,
-                            "lowLevel": 0.3
+                            "lowLevel": 0.3,
+                            "conditions": {
+                                "supplyVoltage": 2.3,
+                                "outputCurrent": 0.008
+                            }
                         },
                         {
-                            "supplyVoltage": 3.0,
-                            "outputCurrent": 0.016,
-                            "lowLevel": 0.4
+                            "lowLevel": 0.4,
+                            "conditions": {
+                                "supplyVoltage": 3.0,
+                                "outputCurrent": 0.016
+                            }
                         },
                         {
-                            "supplyVoltage": 3.0,
-                            "outputCurrent": 0.024,
-                            "lowLevel": 0.55
+                            "lowLevel": 0.55,
+                            "conditions": {
+                                "supplyVoltage": 3.0,
+                                "outputCurrent": 0.024
+                            }
                         },
                         {
-                            "supplyVoltage": 4.5,
-                            "outputCurrent": 0.032,
-                            "lowLevel": 0.55
+                            "lowLevel": 0.55,
+                            "conditions": {
+                                "supplyVoltage": 4.5,
+                                "outputCurrent": 0.032
+                            }
                         }
                     ],
                     "outputCurrentLimits": [
                         {
-                            "supplyVoltage": 1.65,
                             "sourceCurrent": 0.004,
-                            "sinkCurrent": 0.004
+                            "sinkCurrent": 0.004,
+                            "conditions": {
+                                "supplyVoltage": 1.65
+                            }
                         },
                         {
-                            "supplyVoltage": 2.3,
                             "sourceCurrent": 0.008,
-                            "sinkCurrent": 0.008
+                            "sinkCurrent": 0.008,
+                            "conditions": {
+                                "supplyVoltage": 2.3
+                            }
                         },
                         {
-                            "supplyVoltage": 3.0,
                             "sourceCurrent": 0.024,
-                            "sinkCurrent": 0.024
+                            "sinkCurrent": 0.024,
+                            "conditions": {
+                                "supplyVoltage": 3.0
+                            }
                         },
                         {
-                            "supplyVoltage": 4.5,
                             "sourceCurrent": 0.032,
-                            "sinkCurrent": 0.032
+                            "sinkCurrent": 0.032,
+                            "conditions": {
+                                "supplyVoltage": 4.5
+                            }
                         }
                     ],
                     "propagationDelays": [
                         {
-                            "supplyVoltage": 1.8,
-                            "loadCapacitance": 1.5e-11,
                             "delay": {
                                 "minimum": 2.8e-09,
                                 "maximum": 9.9e-09
                             },
-                            "temperatureRange": {
-                                "minimum": -40,
-                                "maximum": 85
+                            "conditions": {
+                                "supplyVoltage": 1.8,
+                                "loadCapacitance": 1.5e-11,
+                                "temperatureRange": {
+                                    "minimum": -40,
+                                    "maximum": 85
+                                }
                             }
                         },
                         {
-                            "supplyVoltage": 2.5,
-                            "loadCapacitance": 1.5e-11,
                             "delay": {
                                 "minimum": 1.6e-09,
                                 "maximum": 5.5e-09
                             },
-                            "temperatureRange": {
-                                "minimum": -40,
-                                "maximum": 85
+                            "conditions": {
+                                "supplyVoltage": 2.5,
+                                "loadCapacitance": 1.5e-11,
+                                "temperatureRange": {
+                                    "minimum": -40,
+                                    "maximum": 85
+                                }
                             }
                         },
                         {
-                            "supplyVoltage": 3.3,
-                            "loadCapacitance": 1.5e-11,
                             "delay": {
                                 "minimum": 1.5e-09,
                                 "maximum": 4.6e-09
                             },
-                            "temperatureRange": {
-                                "minimum": -40,
-                                "maximum": 85
+                            "conditions": {
+                                "supplyVoltage": 3.3,
+                                "loadCapacitance": 1.5e-11,
+                                "temperatureRange": {
+                                    "minimum": -40,
+                                    "maximum": 85
+                                }
                             }
                         },
                         {
-                            "supplyVoltage": 5.0,
-                            "loadCapacitance": 1.5e-11,
                             "delay": {
                                 "minimum": 9e-10,
                                 "maximum": 4.4e-09
                             },
-                            "temperatureRange": {
-                                "minimum": -40,
-                                "maximum": 85
+                            "conditions": {
+                                "supplyVoltage": 5.0,
+                                "loadCapacitance": 1.5e-11,
+                                "temperatureRange": {
+                                    "minimum": -40,
+                                    "maximum": 85
+                                }
                             }
                         },
                         {
-                            "supplyVoltage": 1.8,
-                            "loadCapacitance": 5e-11,
                             "delay": {
                                 "minimum": 3.8e-09,
                                 "maximum": 1.3e-08
                             },
-                            "temperatureRange": {
-                                "minimum": -40,
-                                "maximum": 125
+                            "conditions": {
+                                "supplyVoltage": 1.8,
+                                "loadCapacitance": 5e-11,
+                                "temperatureRange": {
+                                    "minimum": -40,
+                                    "maximum": 125
+                                }
                             }
                         },
                         {
-                            "supplyVoltage": 2.5,
-                            "loadCapacitance": 5e-11,
                             "delay": {
                                 "minimum": 2e-09,
                                 "maximum": 8e-09
                             },
-                            "temperatureRange": {
-                                "minimum": -40,
-                                "maximum": 125
+                            "conditions": {
+                                "supplyVoltage": 2.5,
+                                "loadCapacitance": 5e-11,
+                                "temperatureRange": {
+                                    "minimum": -40,
+                                    "maximum": 125
+                                }
                             }
                         },
                         {
-                            "supplyVoltage": 3.3,
-                            "loadCapacitance": 5e-11,
                             "delay": {
                                 "minimum": 1.8e-09,
                                 "maximum": 6.5e-09
                             },
-                            "temperatureRange": {
-                                "minimum": -40,
-                                "maximum": 125
+                            "conditions": {
+                                "supplyVoltage": 3.3,
+                                "loadCapacitance": 5e-11,
+                                "temperatureRange": {
+                                    "minimum": -40,
+                                    "maximum": 125
+                                }
                             }
                         },
                         {
-                            "supplyVoltage": 5.0,
-                            "loadCapacitance": 5e-11,
                             "delay": {
                                 "minimum": 1.2e-09,
                                 "maximum": 6e-09
                             },
-                            "temperatureRange": {
-                                "minimum": -40,
-                                "maximum": 125
+                            "conditions": {
+                                "supplyVoltage": 5.0,
+                                "loadCapacitance": 5e-11,
+                                "temperatureRange": {
+                                    "minimum": -40,
+                                    "maximum": 125
+                                }
                             }
                         }
                     ],

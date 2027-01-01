@@ -346,13 +346,19 @@ def negative_cases():
         ("analog I/O document that also carries an adc family", AIO_FILE, [(["adc"], {})], False),
         ("designRequirements deviceType analogIo (not the family name)", AIO_FILE,
          [(["inputs", "designRequirements", "deviceType"], "analogIo")], False),
-    ] + _aio_one_home() + _conditions_and_translator_cases() + _package_supply_current_cases()
+    ] + _aio_one_home() + _conditions_and_translator_cases() + _package_supply_current_cases() + _paths_and_pins_cases() \
+        + _grouped_layout_cases()
 
 
 LG_EL = ["logicGate", "manufacturerInfo", "datasheetInfo", "electrical"]
+LG_SH = LG_EL + ["levelShifting"]
+TWO_SIDES = {"sideA": {"supplyVoltage": {"minimum": 1.1, "maximum": 3.6}},
+             "sideB": {"supplyVoltage": {"minimum": 1.1, "maximum": 3.6}}, "directionControl": "fixed"}
 FSA = "fsa2567-4pdt-analog-switch.json"
 FXL = "fxl4td245-dual-supply-translator.json"
 DEC = "74vhc139-dual-decoder.json"
+PATHS = "74vhc139-decoder-delay-paths.json"
+ROWS = "74ac138-decoder-delay-rows.json"
 UNB = "nc7szu04-unbuffered-inverter.json"
 SCHMITT = "sn74lvc1g17-schmitt-buffer.json"
 HOLD = "74lvth16373-bus-hold-latch.json"
@@ -372,7 +378,7 @@ def _conditions_and_translator_cases():
     thr0 = LG_EL + ["inputThresholds", 0]
     lev0 = LG_EL + ["outputLevels", 0]
     pd0 = LG_EL + ["propagationDelays", 0]
-    good_ron = {"resistance": {"nominal": 7.0, "maximum": 12.0}, "supplyVoltage": {"nominal": 1.8}}
+    good_ron = {"resistance": {"nominal": 7.0, "maximum": 12.0}, "conditions": {"supplyVoltage": {"nominal": 1.8}}}
     return [
         ("control: unmodified 4PDT switch example with condition rows", FSA, [], True),
         ("control: unmodified dual-supply translator example", FXL, [], True),
@@ -380,7 +386,8 @@ def _conditions_and_translator_cases():
         ("control: unmodified unbuffered inverter example", UNB, [], True),
         ("control: on-resistance row with a supply voltage", FSA, [(ron, [good_ron])], True),
         ("control: on-resistance row on bipolar supplies", FSA,
-         [(ron, [{"resistance": {"maximum": 2.4}, "supplyVoltage": {"nominal": 30}, "dualSupply": True}])], True),
+         [(ron, [{"resistance": {"maximum": 2.4},
+                 "conditions": {"supplyVoltage": {"nominal": 30}, "dualSupply": True}}])], True),
         ("control: unbuffered false on a Schmitt buffer", SCHMITT, [(LG_EL + ["unbuffered"], False)], True),
         ("control: unmodified bus-hold latch example", HOLD, [], True),
         ("control: busHold false (the version without bus-hold)", HOLD, [(LG_EL + ["busHold"], False)], True),
@@ -388,61 +395,61 @@ def _conditions_and_translator_cases():
         # --- analog switch: 4PDT and the condition rows
         ("switch configuration 4PDT in another case (4pdt)", FSA, [(SW_CFG, "4pdt")], False),
         ("switch configuration with a count in it (SPDT x4)", FSA, [(SW_CFG, "SPDT x4")], False),
-        ("off-isolation row without its frequency", FSA, [(iso + ["frequency"], DELETE)], False),
-        ("off-isolation row with the frequency as text", FSA, [(iso + ["frequency"], "10 MHz")], False),
-        ("off-isolation row with a free-text conditions key", FSA, [(iso + ["conditions"], "RL = 50 Ohm")], False),
+        ("off-isolation row without its frequency", FSA, [(iso + ["conditions", "frequency"], DELETE)], False),
+        ("off-isolation row with the frequency as text", FSA, [(iso + ["conditions", "frequency"], "10 MHz")], False),
+        ("off-isolation row with its conditions as text", FSA, [(iso + ["conditions"], "RL = 50 Ohm")], False),
         ("off-isolation row with a bare number instead of a band", FSA, [(iso + ["isolation"], -60)], False),
-        ("off-isolation row whose supply voltage is a bare number", FSA, [(iso + ["supplyVoltage"], 3.3)], False),
-        ("crosstalk row without its frequency", FSA, [(xt + ["frequency"], DELETE)], False),
-        ("crosstalk row with a zero frequency", FSA, [(xt + ["frequency"], 0)], False),
+        ("off-isolation row whose supply voltage is a bare number", FSA, [(iso + ["conditions", "supplyVoltage"], 3.3)], False),
+        ("crosstalk row without its frequency", FSA, [(xt + ["conditions", "frequency"], DELETE)], False),
+        ("crosstalk row with a zero frequency", FSA, [(xt + ["conditions", "frequency"], 0)], False),
         ("crosstalk row with an unknown key (notes)", FSA, [(xt + ["notes"], "non-adjacent")], False),
         ("leakage row with a bare number instead of a band", FSA, [(lk + ["current"], 6e-8)], False),
         ("leakage row with dualSupply but no supply voltage", FSA,
-         [(lk + ["supplyVoltage"], DELETE), (lk + ["dualSupply"], False)], False),
-        ("leakage row with dualSupply as text", FSA, [(lk + ["dualSupply"], "yes")], False),
-        ("leakage row with the temperature as a bare number", FSA, [(lk + ["temperatureRange"], 25)], False),
-        ("bandwidth row with no condition at all", FSA, [(bw + ["supplyVoltage"], DELETE)], False),
+         [(lk + ["conditions", "supplyVoltage"], DELETE), (lk + ["conditions", "dualSupply"], False)], False),
+        ("leakage row with dualSupply as text", FSA, [(lk + ["conditions", "dualSupply"], "yes")], False),
+        ("leakage row with the temperature as a bare number", FSA, [(lk + ["conditions", "temperatureRange"], 25)], False),
+        ("bandwidth row with no condition at all", FSA, [(bw + ["conditions"], DELETE)], False),
         ("bandwidth row with a bare number instead of a band", FSA, [(bw + ["bandwidth"], 4.75e8)], False),
         ("bandwidth rows as an empty list", FSA, [(SW_EL + ["bandwidthPoints"], [])], False),
         ("on-resistance row with no condition at all", FSA, [(ron, [{"resistance": {"maximum": 12.0}}])], False),
         ("on-resistance row with a bare number instead of a band", FSA,
          [(ron, [dict(good_ron, resistance=12.0)])], False),
         ("on-resistance row with an unknown key (testCurrent)", FSA,
-         [(ron, [dict(good_ron, testCurrent=0.02)])], False),
+         [(ron, [_with(good_ron, testCurrent=0.02)])], False),
         ("on-resistance rows as one object instead of a list", FSA, [(ron, good_ron)], False),
         # --- logic: dual-supply level shifters
         ("dual-supply part that also states supplyVoltage", FXL,
          [(LG_EL + ["supplyVoltage"], {"minimum": 1.1, "maximum": 3.6})], False),
-        ("dual-supply part without directionControl", FXL, [(LG_EL + ["directionControl"], DELETE)], False),
-        ("side-A supply without a side-B supply", FXL, [(LG_EL + ["supplyVoltageB"], DELETE)], False),
-        ("part with neither supplyVoltage nor the two sides", FXL,
-         [(LG_EL + ["supplyVoltageA"], DELETE), (LG_EL + ["supplyVoltageB"], DELETE)], False),
+        ("dual-supply part without directionControl", FXL, [(LG_SH + ["directionControl"], DELETE)], False),
+        ("side-A supply without a side-B supply", FXL, [(LG_SH + ["sideB", "supplyVoltage"], DELETE)], False),
+        ("part with neither supplyVoltage nor levelShifting", FXL,
+         [(LG_SH, DELETE)], False),
         ("two supply rails on a function that is not levelShifter", FXL, [(LG_EL + ["function"], "buffer")], False),
-        ("side-A supply as a bare number", FXL, [(LG_EL + ["supplyVoltageA"], 3.3)], False),
+        ("side-A supply as a bare number", FXL, [(LG_SH + ["sideA", "supplyVoltage"], 3.3)], False),
         ("directionControl with an unknown value (bidirectional)", FXL,
-         [(LG_EL + ["directionControl"], "bidirectional")], False),
-        ("supplyRelation with an unknown value (aBelowB)", FXL, [(LG_EL + ["supplyRelation"], "aBelowB")], False),
-        ("controlInputSupply with a pin name (VCCA)", FXL, [(LG_EL + ["controlInputSupply"], "VCCA")], False),
+         [(LG_SH + ["directionControl"], "bidirectional")], False),
+        ("supplyRelation with an unknown value (aBelowB)", FXL, [(LG_SH + ["supplyRelation"], "aBelowB")], False),
+        ("controlInputSupply with a pin name (VCCA)", FXL, [(LG_SH + ["controlInputSupply"], "VCCA")], False),
         ("dual-supply threshold row keyed by supplyVoltage", FXL,
-         [(thr0 + ["supplyVoltageA"], DELETE), (thr0 + ["supplyVoltage"], 2.7)], False),
+         [(thr0 + ["conditions", "supplyVoltageA"], DELETE), (thr0 + ["conditions", "supplyVoltage"], 2.7)], False),
         ("dual-supply threshold row without a port", FXL, [(thr0 + ["port"], DELETE)], False),
         ("threshold row with an unknown port (C)", FXL, [(thr0 + ["port"], "C")], False),
         ("threshold row for port A keyed by the side-B supply only", FXL,
-         [(thr0 + ["supplyVoltageA"], DELETE), (thr0 + ["supplyVoltageB"], 2.7)], False),
+         [(thr0 + ["conditions", "supplyVoltageA"], DELETE), (thr0 + ["conditions", "supplyVoltageB"], 2.7)], False),
         ("output-level row for the control port", FXL, [(lev0 + ["port"], "control")], False),
-        ("output-level row with the side-A supply as text", FXL, [(lev0 + ["supplyVoltageA"], "2.7 V")], False),
-        ("dual-supply delay row without a direction", FXL, [(pd0 + ["direction"], DELETE)], False),
+        ("output-level row with the side-A supply as text", FXL, [(lev0 + ["conditions", "supplyVoltageA"], "2.7 V")], False),
+        ("dual-supply delay row without a direction", FXL, [(pd0 + ["path", "direction"], DELETE)], False),
         ("dual-supply delay row with the direction as printed text (A to B)", FXL,
-         [(pd0 + ["direction"], "A to B")], False),
-        ("dual-supply delay row with one supply only", FXL, [(pd0 + ["supplyVoltageB"], DELETE)], False),
+         [(pd0 + ["path", "direction"], "A to B")], False),
+        ("dual-supply delay row with one supply only", FXL, [(pd0 + ["conditions", "supplyVoltageB"], DELETE)], False),
         ("single-supply part with a row keyed by side A", DEC,
-         [(LG_EL + ["inputThresholds", 0, "supplyVoltage"], DELETE),
-          (LG_EL + ["inputThresholds", 0, "supplyVoltageA"], 2.0), (LG_EL + ["inputThresholds", 0, "port"], "A")],
+         [(LG_EL + ["inputThresholds", 0, "conditions", "supplyVoltage"], DELETE),
+          (LG_EL + ["inputThresholds", 0, "conditions", "supplyVoltageA"], 2.0), (LG_EL + ["inputThresholds", 0, "port"], "A")],
          False),
         ("single-supply part with a port on a row", DEC, [(LG_EL + ["inputThresholds", 0, "port"], "A")], False),
-        ("single-supply part with directionControl", DEC, [(LG_EL + ["directionControl"], "fixed")], False),
+        ("single-supply part with a levelShifting block", DEC, [(LG_SH, TWO_SIDES)], False),
         ("single-supply delay row with a direction", DEC,
-         [(LG_EL + ["propagationDelays", 0, "direction"], "aToB")], False),
+         [(LG_EL + ["propagationDelays", 0, "path"], {"direction": "aToB"})], False),
         # --- logic: thresholds as a fraction of the supply
         ("threshold ratio written as a percentage (70)", DEC,
          [(LG_EL + ["inputThresholds", 1, "inputHighRatio"], 70)], False),
@@ -475,11 +482,202 @@ def _conditions_and_translator_cases():
     ]
 
 
+def _paths_and_pins_cases():
+    """Quiescent current per supply pin, switch input voltage of an on-resistance row, input path, enable
+    polarity and output transition of a delay row, pass-gate output stage: positive controls first, then one rejection per rule."""
+    ron = SW_EL + ["onResistancePoints"]
+    pd = LG_EL + ["propagationDelays"]
+    path = pd + [0, "path", "input"]
+    en = pd + [8]  # 74AC138: first E1 / E2 (active-low enable) row
+    row = {"resistance": {"nominal": 6.0, "maximum": 12.0},
+           "conditions": {"supplyVoltage": {"nominal": 4.5}, "signalVoltage": {"nominal": 2.4}}}
+    no_supply = _with(row, supplyVoltage=DELETE)
+    return [
+        ("control: unmodified decoder example with address and enable delay rows", PATHS, [], True),
+        ("control: decoder delay row measured from the data input", PATHS, [(path, "data")], True),
+        ("control: decoder delay row without an input path", PATHS, [(path[:-1], DELETE)], True),
+        ("control: dual-supply translator without the per-pin supply currents", FXL,
+         [(LG_SH + ["sideA", "supplyCurrent"], DELETE), (LG_SH + ["sideB", "supplyCurrent"], DELETE)], True),
+        ("control: dual-supply translator with a pass-gate output stage", FXL,
+         [(LG_EL + ["outputStage"], "passGate")], True),
+        ("control: on-resistance row with a signal voltage", FSA, [(ron, [row])], True),
+        ("control: on-resistance row with a signal voltage of 0 V", FSA,
+         [(ron, [_with(row, signalVoltage={"nominal": 0})])], True),
+        ("control: on-resistance row with a signal voltage and a temperature, no supply", FSA,
+         [(ron, [_with(no_supply, temperatureRange={"nominal": 25})])], True),
+        ("control: unmodified 74x138 example with every delay row of its sheet", ROWS, [], True),
+        ("control: enable row without the enable's active level", ROWS, [(en + ["path", "enablePolarity"], DELETE)], True),
+        ("control: delay row without an output transition", ROWS, [(pd + [0, "path", "outputTransition"], DELETE)], True),
+        ("control: output transition on a part that is not a decoder", SCHMITT,
+         [(pd + [0, "path"], {"outputTransition": "lowToHigh"})], True),
+        ("control: output transition on a dual-supply translator", FXL,
+         [(pd + [0, "path", "outputTransition"], "highToLow")], True),
+        # --- quiescent current per supply pin
+        ("negative side-A supply current", FXL, [(LG_SH + ["sideA", "supplyCurrent"], -2e-05)], False),
+        ("negative side-B supply current", FXL, [(LG_SH + ["sideB", "supplyCurrent"], -2e-05)], False),
+        ("side-A supply current as text", FXL, [(LG_SH + ["sideA", "supplyCurrent"], "20 uA")], False),
+        ("side-B supply current as a band", FXL, [(LG_SH + ["sideB", "supplyCurrent"], {"maximum": 2e-05})], False),
+        ("side-A supply current under another spelling (supplyCurrentVccA)", FXL,
+         [(LG_SH + ["sideA", "supplyCurrentVccA"], 2e-05)], False),
+        ("side-A supply current on a single-supply part", DEC,
+         [(LG_SH, TWO_SIDES), (LG_SH + ["sideA", "supplyCurrent"], 4e-05)], False),
+        ("side-B supply current on a single-supply part", DEC,
+         [(LG_SH, TWO_SIDES), (LG_SH + ["sideB", "supplyCurrent"], 4e-05)], False),
+        # --- switch input voltage of an on-resistance row
+        ("on-resistance row with the signal voltage alone", FSA, [(ron, [no_supply])], False),
+        ("on-resistance row with the signal voltage as a bare number", FSA,
+         [(ron, [_with(row, signalVoltage=2.4)])], False),
+        ("on-resistance row with the signal voltage as text", FSA,
+         [(ron, [_with(row, signalVoltage="VIN = 2.4 V")])], False),
+        ("on-resistance row with a misspelt key (signalVolatge)", FSA,
+         [(ron, [_with(row, signalVoltage=DELETE, signalVolatge={"nominal": 2.4})])], False),
+        # --- input path of a delay row
+        ("input path misspelt (adress)", PATHS, [(path, "adress")], False),
+        ("input path in another case (Enable)", PATHS, [(path, "Enable")], False),
+        ("input path under a misspelt key (inputpath)", PATHS, [(pd + [0, "path", "inputpath"], "address")], False),
+        ("input path on a part that is not a decoder", SCHMITT, [(pd + [0, "path"], {"input": "data"})], False),
+        ("input path on a dual-supply translator", FXL, [(path, "data")], False),
+        # --- active level of the enable, and output transition
+        ("enable polarity on an address row", ROWS, [(pd + [0, "path", "enablePolarity"], "activeLow")], False),
+        ("enable polarity on a data row", ROWS, [(en + ["path", "input"], "data")], False),
+        ("enable polarity without an input path", ROWS, [(en + ["path", "input"], DELETE)], False),
+        ("enable polarity on a part that is not a decoder", SCHMITT,
+         [(pd + [0, "path"], {"enablePolarity": "activeLow"})], False),
+        ("enable polarity misspelt (active-low)", ROWS, [(en + ["path", "enablePolarity"], "active-low")], False),
+        ("enable polarity as a boolean", ROWS, [(en + ["path", "enablePolarity"], True)], False),
+        ("enable polarity under a misspelt key (enablepolarity)", ROWS,
+         [(en + ["path", "enablePolarity"], DELETE), (en + ["path", "enablepolarity"], "activeLow")], False),
+        ("output transition as the sheet's symbol (tPLH)", ROWS, [(pd + [0, "path", "outputTransition"], "tPLH")], False),
+        ("output transition misspelt (lowToHigh in lower case)", ROWS,
+         [(pd + [0, "path", "outputTransition"], "lowtohigh")], False),
+        ("output transition under a misspelt key (outputTransistion)", ROWS,
+         [(pd + [0, "path", "outputTransition"], DELETE), (pd + [0, "path", "outputTransistion"], "lowToHigh")], False),
+        # --- pass-gate output stage
+        ("output stage misspelt (passgate)", FXL, [(LG_EL + ["outputStage"], "passgate")], False),
+        ("output stage as the sheet's words (pass transistor)", FXL,
+         [(LG_EL + ["outputStage"], "pass transistor")], False),
+    ]
+
+
+def _with(row, **conditions):
+    """A copy of a row with these conditions set (or removed with DELETE)."""
+    merged = {**row["conditions"], **conditions}
+    return dict(row, conditions={k: v for k, v in merged.items() if v is not DELETE})
+
+
+def _grouped_layout_cases():
+    """One conditions block per row, one path block per delay, one levelShifting block: what each row type
+    refuses inside its block, and the layout without the blocks."""
+    thr, lev, lim, pd = (LG_EL + [k, 0] for k in ("inputThresholds", "outputLevels", "outputCurrentLimits", "propagationDelays"))
+    band = {"nominal": 25}
+    loose = {"supplyVoltage": {"nominal": 3.3}}
+    cases = [
+        ("control: threshold row of a dual-supply part with both supplies", FXL,
+         [(thr + ["conditions", "supplyVoltageB"], 3.3)], True),
+        ("control: dual-supply part with one supply current whose supply is not named", FXL,
+         [(LG_SH + ["sideA", "supplyCurrent"], DELETE), (LG_SH + ["sideB", "supplyCurrent"], DELETE),
+          (LG_EL + ["supplyCurrent"], 5e-06)], True),
+        ("supply current both per side and for the part", FXL, [(LG_EL + ["supplyCurrent"], 5e-06)], False),
+        ("supply current for side B and for the part", FXL,
+         [(LG_SH + ["sideA", "supplyCurrent"], DELETE), (LG_EL + ["supplyCurrent"], 5e-06)], False),
+        ("levelShifting without side A", FXL, [(LG_SH + ["sideA"], DELETE)], False),
+        ("levelShifting without side B", FXL, [(LG_SH + ["sideB"], DELETE)], False),
+        ("levelShifting with a third side", FXL, [(LG_SH + ["sideC"], {"supplyVoltage": {"nominal": 3.3}})], False),
+        ("side-A supply voltage loose in the electricals", FXL, [(LG_EL + ["supplyVoltageA"], {"maximum": 3.6})], False),
+        ("directionControl loose in the electricals", FXL, [(LG_EL + ["directionControl"], "directionPin")], False),
+        ("side-A supply current loose in the electricals", FXL, [(LG_EL + ["supplyCurrentA"], 2e-05)], False),
+        ("delay row with the input path loose", PATHS, [(pd + ["path"], DELETE), (pd + ["inputPath"], "address")], False),
+        ("delay row with an empty path", SCHMITT, [(pd + ["path"], {})], False),
+        ("delay row with the path as text", SCHMITT, [(pd + ["path"], "A to Y")], False),
+        ("delay row with the output transition loose", SCHMITT, [(pd + ["outputTransition"], "lowToHigh")], False),
+        ("delay row with the load capacitance loose", SCHMITT, [(pd + ["loadCapacitance"], 5e-11)], False),
+        ("delay row without conditions", SCHMITT, [(pd + ["conditions"], DELETE)], False),
+        ("delay row without its supply voltage", SCHMITT, [(pd + ["conditions", "supplyVoltage"], DELETE)], False),
+        ("delay row with an output current", SCHMITT, [(pd + ["conditions", "outputCurrent"], 0.004)], False),
+        ("threshold row without conditions", SCHMITT, [(thr + ["conditions"], DELETE)], False),
+        ("threshold row with the supply voltage loose", SCHMITT, [(thr + ["supplyVoltage"], 3.3)], False),
+        ("threshold row with supply voltages of both forms", FXL, [(thr + ["conditions", "supplyVoltage"], 3.3)], False),
+        ("output-level row without its output current", SCHMITT, [(lev + ["conditions", "outputCurrent"], DELETE)], False),
+        ("output-level row with the output current loose", SCHMITT, [(lev + ["outputCurrent"], 0.004)], False),
+        ("output current-limit row without conditions", SCHMITT, [(lim + ["conditions"], DELETE)], False),
+    ]
+    for name, row, refused in (("threshold", thr, ("loadCapacitance", "outputCurrent", "temperatureRange")),
+                               ("output-level", lev, ("loadCapacitance", "temperatureRange")),
+                               ("output current-limit", lim, ("loadCapacitance", "outputCurrent", "temperatureRange"))):
+        cases += [(f"{name} row with the condition {k}", SCHMITT,
+                   [(row + ["conditions", k], band if k == "temperatureRange" else 5e-11)], False) for k in refused]
+    limit = [(LG_EL + ["outputCurrentLimits"], [{"port": "A", "sinkCurrent": 0.008, "conditions": {"supplyVoltageA": 2.7}}])]
+    cases.append(("control: dual-supply output current-limit row", FXL, limit, True))
+    for name, row in (("output-level", lev), ("output current-limit", lim)):
+        start = limit if row is lim else []
+        cases += [
+            (f"single-supply {name} row with a port", SCHMITT, [(row + ["port"], "A")], False),
+            (f"dual-supply {name} row without a port", FXL, start + [(row + ["port"], DELETE)], False),
+            (f"dual-supply {name} row with supply voltages of both forms", FXL,
+             start + [(row + ["conditions", "supplyVoltage"], 3.3)], False),
+            (f"{name} row with an unknown key (notes)", SCHMITT, [(row + ["notes"], "typical")], False)]
+    for name, row in (("threshold", thr), ("output-level", lev), ("output current-limit", lim)):
+        for port, other in (("A", "B"), ("B", "A")):
+            volts = {"supplyVoltage" + other: 2.7, **({"outputCurrent": 1e-4} if name == "output-level" else {})}
+            cases.append((f"{name} row for port {port} with the side-{other} supply only", FXL,
+                          (limit if row is lim else []) + [(row + ["port"], port), (row + ["conditions"], volts)], False))
+    cases += [
+        ("output-level row without conditions", SCHMITT, [(lev + ["conditions"], DELETE)], False),
+        ("delay row without its delay", SCHMITT, [(pd + ["delay"], DELETE)], False),
+        ("dual-supply delay row without a path", FXL, [(pd + ["path"], DELETE)], False),
+        ("dual-supply delay row whose path has no direction", FXL, [(pd + ["path"], {"outputTransition": "lowToHigh"})], False),
+        ("dual-supply delay row without the side-A supply", FXL, [(pd + ["conditions", "supplyVoltageA"], DELETE)], False),
+        ("unknown key in the logic conditions (inputRiseTime)", SCHMITT, [(pd + ["conditions", "inputRiseTime"], 3e-9)], False),
+        ("supply current for side A and for the part", FXL,
+         [(LG_SH + ["sideB", "supplyCurrent"], DELETE), (LG_EL + ["supplyCurrent"], 5e-06)], False),
+    ]
+    delay = {"delay": {"maximum": 1e-8}}
+    sides = {"supplyVoltageA": 2.7, "supplyVoltageB": 2.7}
+    for table, one_rail, two_rails in (
+            ("inputThresholds", {"hysteresis": {"minimum": 0.2}, "conditions": {"supplyVoltage": 2.7}},
+             {"port": "A", "hysteresis": {"minimum": 0.2}, "conditions": sides}),
+            ("outputLevels", {"lowLevel": 0.4, "conditions": {"supplyVoltage": 2.7, "outputCurrent": 0.001}},
+             {"port": "A", "lowLevel": 0.4, "conditions": dict(sides, outputCurrent=0.001)}),
+            ("outputCurrentLimits", {"sinkCurrent": 0.008, "conditions": {"supplyVoltage": 2.7}},
+             {"port": "A", "sinkCurrent": 0.008, "conditions": sides}),
+            ("propagationDelays", dict(delay, conditions={"supplyVoltage": 2.7}),
+             dict(delay, path={"direction": "aToB"}, conditions=sides))):
+        schmitt_fxl = [(LG_EL + ["inputThresholds"], DELETE), (LG_EL + ["inputStage"], "schmittTrigger")]
+        cases += [
+            (f"control: one-rail {table} row on a single-supply part", SCHMITT, [(LG_EL + [table], [one_rail])], True),
+            (f"two-rail {table} row on a single-supply part", SCHMITT, [(LG_EL + [table], [two_rails])], False),
+            (f"control: two-rail {table} row on a dual-supply part", FXL, schmitt_fxl + [(LG_EL + [table], [two_rails])], True),
+            (f"one-rail {table} row on a dual-supply part", FXL, schmitt_fxl + [(LG_EL + [table], [one_rail])], False)]
+    cases.append(("control-port threshold row without a supply", FXL,
+                  [(thr + ["port"], "control"), (thr + ["conditions"], {})], False))
+    iso = {"frequency": 1e6}
+    for name, fname, pts, value, refused, good in (
+            ("on-resistance", FSA, SW_EL + ["onResistancePoints"], "resistance", ("frequency",), loose),
+            ("leakage", FSA, SW_EL + ["offLeakageCurrentPoints"], "current", ("frequency", "signalVoltage"), loose),
+            ("bandwidth", FSA, SW_EL + ["bandwidthPoints"], "bandwidth", ("frequency", "signalVoltage"), loose),
+            ("supply-current", KA324, OPA_EL + ["supplyCurrentPoints"], "current", ("frequency", "signalVoltage"), loose),
+            ("off-isolation", FSA, SW_EL + ["offIsolationPoints"], "isolation", ("signalVoltage",), iso),
+            ("crosstalk", FSA, SW_EL + ["crosstalkPoints"], "crosstalk", ("signalVoltage",), iso)):
+        row = {value: {"nominal": 1.0}, "conditions": good}
+        cases.append((f"control: {name} row with the fewest conditions", fname, [(pts, [row])], True))
+        if good is loose:
+            cases.append((f"control: {name} row with the temperature as its only condition", fname,
+                          [(pts, [{value: row[value], "conditions": {"temperatureRange": band}}])], True))
+        cases.append((f"{name} row without its value", fname, [(pts, [{"conditions": good}])], False))
+        cases.append((f"{name} row without conditions", fname, [(pts, [{value: row[value]}])], False))
+        cases.append((f"{name} row with an unknown key (notes)", fname, [(pts, [dict(row, notes="typical")])], False))
+        cases.append((f"{name} row with an empty conditions block", fname, [(pts, [dict(row, conditions={})])], False))
+        cases.append((f"{name} row with its condition loose", fname, [(pts, [{value: row[value], **good}])], False))
+        cases += [(f"{name} row with the condition {k}", fname,
+                   [(pts, [_with(row, **{k: 1e6 if k == "frequency" else {"nominal": 2.4}})])], False) for k in refused]
+    return cases
+
+
 def _package_supply_current_cases():
     """Whole-package supply current of multi-channel amplifiers and comparators (supplyCurrent, a band, and
     supplyCurrentPoints, typed rows): positive controls first, then one rejection per rule."""
     band = {"nominal": 0.008, "maximum": 0.016}
-    row = {"current": {"nominal": 0.0007, "maximum": 0.0012}, "supplyVoltage": {"nominal": 5}}
+    row = {"current": {"nominal": 0.0007, "maximum": 0.0012}, "conditions": {"supplyVoltage": {"nominal": 5}}}
     opa, cmp_ = OPA_EL, CMP_EL
     pts = opa + ["supplyCurrentPoints"]
     cpts = cmp_ + ["supplyCurrentPoints"]
@@ -492,8 +690,8 @@ def _package_supply_current_cases():
         ("control: op amp with the headline band beside its rows", KA324,
          [(opa + ["supplyCurrent"], {"nominal": 0.0007, "maximum": 0.0012})], True),
         ("control: op amp row on bipolar supplies over temperature", NE5532,
-         [(pts, [{"current": {"maximum": 0.013}, "supplyVoltage": {"nominal": 30}, "dualSupply": True,
-                  "temperatureRange": {"minimum": -55, "maximum": 125}}])], True),
+         [(pts, [{"current": {"maximum": 0.013}, "conditions": {"supplyVoltage": {"nominal": 30}, "dualSupply": True,
+                                 "temperatureRange": {"minimum": -55, "maximum": 125}}}])], True),
         ("control: comparator with one package supply current", KA393,
          [(cpts, DELETE), (cmp_ + ["supplyCurrent"], {"nominal": 0.0008, "maximum": 0.0025})], True),
         ("control: two-channel programmable-gain amplifier with a package supply current", "lmh6504-variable-gain-amplifier.json",
@@ -518,15 +716,15 @@ def _package_supply_current_cases():
          [(opa + ["supplyCurrent"], DELETE), (opa + ["totalSupplyCurrent"], band)], False),
         ("supply-current row with no condition at all", KA324, [(pts, [{"current": {"maximum": 0.003}}])], False),
         ("supply-current row with a bare number instead of a band", KA324, [(pts, [dict(row, current=0.0007)])], False),
-        ("supply-current row without its current", KA324, [(pts, [{"supplyVoltage": {"nominal": 5}}])], False),
+        ("supply-current row without its current", KA324, [(pts, [{"conditions": row["conditions"]}])], False),
         ("supply-current row whose supply voltage is a bare number", KA324,
-         [(pts, [dict(row, supplyVoltage=5)])], False),
-        ("supply-current row with a free-text conditions key", KA324,
+         [(pts, [_with(row, supplyVoltage=5)])], False),
+        ("supply-current row with its conditions as text", KA324,
          [(pts, [dict(row, conditions="RL = inf")])], False),
         ("supply-current row with an unknown key (loadResistance)", KA324,
-         [(pts, [dict(row, loadResistance=2000)])], False),
+         [(pts, [_with(row, loadResistance=2000)])], False),
         ("supply-current row with dualSupply but no supply voltage", KA324,
-         [(pts, [{"current": {"maximum": 0.003}, "dualSupply": True, "temperatureRange": {"nominal": 25}}])], False),
+         [(pts, [{"current": {"maximum": 0.003}, "conditions": {"dualSupply": True, "temperatureRange": {"nominal": 25}}}])], False),
         ("supply-current rows as an empty list", KA324, [(pts, [])], False),
         ("supply-current rows as one object instead of a list", KA324, [(pts, row)], False),
         # --- comparator
